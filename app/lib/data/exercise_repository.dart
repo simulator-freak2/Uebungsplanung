@@ -18,15 +18,35 @@ const exerciseCategories = {
 /// Maschinist, Bootsführer). Erkannt am Namen der Funktion oder der
 /// geforderten Qualifikation.
 final _driverPattern = RegExp(r'bootsführer|kraftfahrer|maschinist|\bfahrer\b', caseSensitive: false);
+final _boatPattern = RegExp(r'bootsführer', caseSensitive: false);
 
-bool isDriverOrBoatFunction(String functionName, [String? qualificationName]) =>
-    _driverPattern.hasMatch(functionName) || (qualificationName != null && _driverPattern.hasMatch(qualificationName));
+/// Qualifikationen, die als Fahrerlaubnis gelten.
+final _licensePattern = RegExp(r'kraftfahrer|führerschein|fahrerlaubnis|maschinist', caseSensitive: false);
 
-/// Ob die geforderte Qualifikation einer Funktion bei einer Übung der
-/// Kategorie [category] geprüft wird. Bei Jugendveranstaltungen greifen die
-/// Anforderungen nur für Bootsführer und Kraftfahrer.
-bool qualificationApplies(String category, String functionName, [String? qualificationName]) =>
-    category != 'jugend' || isDriverOrBoatFunction(functionName, qualificationName);
+/// Welche Qualifikation (ID) für eine Funktion bei einer Übung der Kategorie
+/// [category] tatsächlich geprüft wird; `null` = keine.
+///
+/// Bei Jugendveranstaltungen greifen die Anforderungen nur für Bootsführer und
+/// Fahrer. Für Fahrer zählt dabei nur der Führerschein: Verlangt die Funktion
+/// etwas anderes (z. B. „Sanitäter“ beim KTW), wird stattdessen die
+/// Führerschein-Qualifikation des Katalogs ([qualificationNames]) geprüft.
+String? effectiveQualification(
+  String category,
+  String functionName,
+  String? requiredQualificationId,
+  Map<String, String> qualificationNames,
+) {
+  if (category != 'jugend') return requiredQualificationId;
+  final reqName = requiredQualificationId == null ? null : qualificationNames[requiredQualificationId];
+  if (reqName != null && _driverPattern.hasMatch(reqName)) return requiredQualificationId;
+  if (!_driverPattern.hasMatch(functionName)) return null;
+  if (_boatPattern.hasMatch(functionName)) return requiredQualificationId;
+  // Fahrer: nur der Führerschein ist nötig.
+  for (final e in qualificationNames.entries) {
+    if (_licensePattern.hasMatch(e.value)) return e.key;
+  }
+  return null;
+}
 
 abstract final class ExerciseStatus {
   static const draft = 'entwurf';

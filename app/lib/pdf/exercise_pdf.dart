@@ -195,7 +195,7 @@ Future<Uint8List> buildExerciseMap(ExerciseMapData data, Set<MapSection> section
               final p = pid == null ? null : data.persons[pid];
               final rawNeed = fn.requiredQualificationId;
               // Bei Jugendveranstaltungen gelten nur Fahrer- und Bootsführer-Anforderungen.
-              final need = rawNeed != null && qualificationApplies(d.exercise.category, fn.name, data.qualificationNames[rawNeed]) ? rawNeed : null;
+              final need = effectiveQualification(d.exercise.category, fn.name, rawNeed, data.qualificationNames);
               final missing = p != null && need != null && !p.qualificationIds.contains(need);
               return [fn.name, p?.displayName ?? '', need == null ? '' : (data.qualificationNames[need] ?? ''), missing ? 'Qualifikation fehlt' : ''];
             }(),

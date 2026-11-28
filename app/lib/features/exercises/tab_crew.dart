@@ -384,7 +384,7 @@ class _Seat extends StatelessWidget {
     final category = state.d.exercise.category;
     final rawNeed = f.requiredQualificationId;
     // Bei Jugendveranstaltungen gelten nur Fahrer- und Bootsführer-Anforderungen.
-    final need = rawNeed != null && qualificationApplies(category, f.name, ctx.qualNames[rawNeed]) ? rawNeed : null;
+    final need = effectiveQualification(category, f.name, rawNeed, ctx.qualNames);
     final missing = person != null && need != null && !person.qualificationIds.contains(need);
     final picked = state._picked;
 

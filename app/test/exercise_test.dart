@@ -139,13 +139,24 @@ void main() {
   });
 
   test('Jugendveranstaltung: nur Bootsführer und Kraftfahrer brauchen ihre Qualifikation', () {
-    expect(qualificationApplies('praxis', 'Angriffstruppführer', 'Atemschutzgeräteträger'), isTrue);
-    expect(qualificationApplies('jugend', 'Angriffstruppführer', 'Atemschutzgeräteträger'), isFalse);
-    expect(qualificationApplies('jugend', 'Fahrzeugführer', 'Gruppenführer Wasserrettung'), isFalse);
-    expect(qualificationApplies('jugend', 'Bootsführer', 'Bootsführer A'), isTrue);
-    expect(qualificationApplies('jugend', 'Kraftfahrer', 'Kraftfahrer CE'), isTrue);
-    expect(qualificationApplies('jugend', 'Fahrer', 'Kraftfahrer'), isTrue);
-    expect(qualificationApplies('jugend', 'Maschinist', 'Maschinist'), isTrue);
-    expect(qualificationApplies('jugend', 'Helfer 1', 'Kraftfahrer CE'), isTrue);
+    const q = {
+      'atem': 'Atemschutzgeräteträger',
+      'gfw': 'Gruppenführer Wasserrettung',
+      'boot': 'Bootsführer A',
+      'kf': 'Kraftfahrer',
+      'san': 'Sanitäter',
+      'ma': 'Maschinist',
+    };
+    String? eff(String cat, String fn, String? req) => effectiveQualification(cat, fn, req, q);
+    expect(eff('praxis', 'Angriffstruppführer', 'atem'), 'atem');
+    expect(eff('praxis', 'Fahrer', 'san'), 'san');
+    expect(eff('jugend', 'Angriffstruppführer', 'atem'), isNull);
+    expect(eff('jugend', 'Fahrzeugführer', 'gfw'), isNull);
+    expect(eff('jugend', 'Bootsführer', 'boot'), 'boot');
+    expect(eff('jugend', 'Fahrer', 'kf'), 'kf');
+    expect(eff('jugend', 'Maschinist', 'ma'), 'ma');
+    // KTW: Fahrer braucht bei der Jugend nur den Führerschein, nicht den Sanitäter.
+    expect(eff('jugend', 'Fahrer', 'san'), 'kf');
+    expect(effectiveQualification('jugend', 'Fahrer', 'san', const {'san': 'Sanitäter'}), isNull);
   });
 }
