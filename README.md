@@ -32,7 +32,7 @@ Neu gegenüber 1.0: **Server** mit Benutzerrollen und Abgleich mehrerer Geräte 
   **eine Alarmmeldung je Alarmierungszeitpunkt**, Funkplan, Rollenkarten mit Eskalationsstufen,
   Material, Beobachtungsbogen, Nachbesprechung
 - **Übungsmappe** als PDF oder Ausdruck (Teile wählbar), Beobachter-Ansicht
-- **Dienstplan** mit Kategorien und PDF-Aushang, **Vorlagen** (auch als Datei austauschbar)
+- **Dienstplan** mit frei einstellbaren Kategorien und Dienstarten, Monatsansicht mit Drag & Drop, Export als PDF-Aushang oder iCal, **Vorlagen** (auch als Datei austauschbar)
 - Erkenntnisse aus Nachbesprechungen fließen über die Übersicht in neue Übungen
 - Beispieldaten zum Ausprobieren, Datensicherung
 

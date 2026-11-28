@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart' show rootBundle;
 
+import 'duty_catalog.dart';
 import 'repositories.dart';
 
 /// Organisationsprofil (Feuerwehr, DLRG …) aus `assets/profile/<id>.json`.
@@ -10,7 +11,7 @@ import 'repositories.dart';
 /// Fahrzeugvorlagen. Weitere Organisationen kommen durch eine neue
 /// JSON-Datei hinzu, ohne Programmänderung.
 class OrgProfile {
-  OrgProfile({required this.id, required this.name, required this.qualifications, required this.leadFunctions, required this.vehicleTemplates, this.safetyChecklist = const []});
+  OrgProfile({required this.id, required this.name, required this.qualifications, required this.leadFunctions, required this.vehicleTemplates, this.safetyChecklist = const [], this.dutyCategories = const []});
 
   final String id;
   final String name;
@@ -20,6 +21,10 @@ class OrgProfile {
 
   /// Vorgabe für die Sicherheits-Checkliste neuer Übungen.
   final List<String> safetyChecklist;
+
+  /// Vorgabe für Kategorien und Dienstarten im Dienstplan. Danach frei
+  /// änderbar (Einstellungen → Kategorien und Dienstarten).
+  final List<DutyCategoryDef> dutyCategories;
 
   static const available = {'feuerwehr': 'Feuerwehr', 'dlrg': 'DLRG', 'thw': 'THW', 'drk': 'DRK', 'wasserwacht': 'Wasserwacht'};
 
@@ -34,6 +39,7 @@ class OrgProfile {
       qualifications: [for (final q in j['qualifikationen'] as List) q as String],
       leadFunctions: [for (final f in j['fuehrungsfunktionen'] as List) pair(f)],
       safetyChecklist: [for (final c in (j['sicherheitscheck'] as List?) ?? const []) c as String],
+      dutyCategories: [for (final c in (j['dienstkategorien'] as List?) ?? const []) DutyCategoryDef.fromJson(c as Map<String, dynamic>)],
       vehicleTemplates: [
         for (final v in j['fahrzeugvorlagen'] as List)
           VehicleTemplate(
@@ -49,9 +55,11 @@ class OrgProfile {
     );
   }
 
-  /// Spielt Qualifikationen und Führungsfunktionen ein. Vorhandenes bleibt
-  /// erhalten, es wird nur Fehlendes ergänzt.
+  /// Spielt Qualifikationen, Führungsfunktionen und Kategorien ein.
+  /// Vorhandenes bleibt erhalten, es wird nur Fehlendes ergänzt. Gelöschte
+  /// Kategorien kommen nicht zurück.
   Future<void> applyTo(Repositories repo) => repo.db.transaction(() async {
+        await insertCategoryDefs(repo.db, dutyCategories);
         for (final q in qualifications) {
           await repo.qualifications.ensure(q);
         }

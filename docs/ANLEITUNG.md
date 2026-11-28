@@ -98,7 +98,13 @@ erzeugt die App selbst keine Offline-Karten.
 
 ## 6. Dienstplan und Vorlagen
 
-- **Dienstplan**: Jahresübersicht nach Monaten, farbig nach Kategorie (Praxis, Theorie, Sonderdienst, Jugend). Den Aushang gibt es als PDF oder direkt zum Drucken.
+- **Kategorien und Dienstarten** (Einstellungen → Dienstplan): Jede Organisation legt ihre Kategorien selbst fest, z. B. *Übungsdienst* oder *Jugendfeuerwehr*, und darin eigene **Dienstarten** wie *Praxis*, *Theorie* oder *Sonderdienst / Gemeinsame Übung*. Jede Kategorie hat eine Farbe, jede Dienstart ein Kürzel (P, T, S …). Das Organisationsprofil bringt eine Vorgabe mit, die frei geändert werden kann. Ändern dürfen Administrator und TL / Wehrführer. Wird eine Kategorie oder Dienstart gelöscht, die noch verwendet wird, fragt die App, wohin die Übungen verschoben werden.
+- **Dienstplan**: Jahres- und Monatsansicht, farbig nach Kategorie, mit Kürzel der Dienstart.
+  - **Filter**: Kategorien oben ein- und ausblenden.
+  - **Anzeige**: *Titel*, *Thema* oder *Titel – Thema*. Hat ein Termin kein Thema, erscheint bei „Thema“ der Titel (kursiv).
+  - **Verschieben**: Termin mit der Maus auf einen anderen Tag ziehen (Monatsansicht) oder auf einen anderen Monat (Jahresansicht, dann Tag wählen). Die Uhrzeit bleibt, eine Freigabe auch. „Rückgängig“ holt den alten Termin zurück.
+  - Anzeige, Filter und Ansicht merkt sich jedes Gerät selbst.
+- **Exportieren**: *PDF-Aushang*, *Drucken* oder *iCal-Datei* (.ics, für Outlook, Google Kalender, Handy). Wählbar sind Kategorien und einzelne Dienstarten, ob *Titel*, *Thema* oder *Titel – Thema* erscheint, und beim Aushang eine gemeinsame Tabelle oder ein Abschnitt je Kategorie.
 - **Vorlagen**: Aus einer Vorlage wird mit einem Klick eine neue Übung. Vorlagen lassen sich als Datei (`.uebung.json`) **exportieren und importieren**, z. B. für andere Wehren oder Ortsgruppen. Personen sind nie in der Datei. Fahrzeuge und Stichworte werden über ihren Namen zugeordnet.
 
 ## 7. Datensicherung

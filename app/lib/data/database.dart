@@ -3,6 +3,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
+import 'duty_catalog.dart';
 import 'lead_functions.dart';
 
 part 'database.g.dart';
@@ -137,7 +138,9 @@ class Exercises extends Table with SyncColumns {
   TextColumn get alarmVehicles => text().nullable()();
 
   // ab Schema-Version 3
-  /// `praxis`, `theorie`, `sonderdienst`, `jugend`
+  /// Alte, feste Kategorie (`praxis`, `theorie`, `sonderdienst`, `jugend`).
+  /// Seit Version 6 nur noch für die Übernahme alter Daten und als Ersatz,
+  /// wenn [categoryId] fehlt (siehe `DutyCatalog.resolve`).
   TextColumn get category => text().withDefault(const Constant('praxis'))();
 
   /// Vorlage statt echter Übung (Datum ist dann ohne Bedeutung).
@@ -159,6 +162,33 @@ class Exercises extends Table with SyncColumns {
 
   /// Bild der Lageskizze für die Übungsmappe (PNG, Base64).
   TextColumn get sketchPng => text().nullable()();
+
+  // ab Schema-Version 6: frei einstellbare Kategorien
+  TextColumn get categoryId => text().nullable()();
+  TextColumn get dutyTypeId => text().nullable()();
+}
+
+// ---------------------------------------------------------------------------
+// Kategorien und Dienstarten des Dienstplans (ab Schema-Version 6)
+// ---------------------------------------------------------------------------
+
+/// Kategorie im Dienstplan, z. B. „Übungsdienst“ oder „Jugendfeuerwehr“.
+class DutyCategories extends Table with SyncColumns {
+  TextColumn get name => text()();
+
+  /// Farbe als ARGB-Wert.
+  IntColumn get color => integer().withDefault(const Constant(0xFFC8102E))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+}
+
+/// Dienstart innerhalb einer Kategorie, z. B. „Praxis“ oder „Theorie“.
+class DutyTypes extends Table with SyncColumns {
+  TextColumn get categoryId => text()();
+  TextColumn get name => text()();
+
+  /// Kurzzeichen am Termin im Dienstplan (1–3 Zeichen).
+  TextColumn get short => text().withDefault(const Constant(''))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
 }
 
 /// Ablaufphase; Zeit als Minuten relativ zum Übungsbeginn.
@@ -360,6 +390,8 @@ class Lessons extends Table with SyncColumns {
   ObservationTemplates,
   Lessons,
   MkMaterials,
+  DutyCategories,
+  DutyTypes,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
@@ -373,7 +405,10 @@ class AppDatabase extends _$AppDatabase {
       ));
 
   @override
-  int get schemaVersion => 7;
+  // 6: Kategorien des Dienstplans; 7/8: Führungsfunktionen je Übung.
+  // Vorabversionen haben 6 und 7 unterschiedlich belegt, deshalb prüfen die
+  // Schritte ab 6, was tatsächlich vorhanden ist.
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -415,16 +450,33 @@ class AppDatabase extends _$AppDatabase {
               await m.addColumn(exercises, c);
             }
           }
-          // Zuletzt, weil hier schon mit dem vollständigen Schema gelesen wird.
-          if (from < 6) {
-            await m.createTable(exerciseLeadFunctions);
-            if (from >= 2) await migrateLeadFunctions(this);
-          } else if (from < 7) {
-            await m.addColumn(exerciseLeadFunctions, exerciseLeadFunctions.kind);
-            await migrateRunFunctions(this);
+          if (from < 8) {
+            // Kategorien und Dienstarten des Dienstplans.
+            if (!await _hasTable('duty_categories')) {
+              await m.createTable(dutyCategories);
+              await m.createTable(dutyTypes);
+              for (final c in [exercises.categoryId, exercises.dutyTypeId]) {
+                if (!await _hasColumn('exercises', c.name)) await m.addColumn(exercises, c);
+              }
+              await migrateLegacyCategories(this);
+            }
+            // Zuletzt, weil hier schon mit dem vollständigen Schema gelesen wird.
+            if (!await _hasTable('exercise_lead_functions')) {
+              await m.createTable(exerciseLeadFunctions);
+              if (from >= 2) await migrateLeadFunctions(this);
+            } else if (!await _hasColumn('exercise_lead_functions', 'kind')) {
+              await m.addColumn(exerciseLeadFunctions, exerciseLeadFunctions.kind);
+              await migrateRunFunctions(this);
+            }
           }
         },
       );
+
+  Future<bool> _hasTable(String name) async =>
+      (await customSelect("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", variables: [Variable.withString(name)]).get()).isNotEmpty;
+
+  Future<bool> _hasColumn(String table, String column) async =>
+      (await customSelect('PRAGMA table_info("$table")').get()).any((r) => r.read<String>('name') == column);
 
   static DateTime now() => DateTime.now().toUtc();
 }

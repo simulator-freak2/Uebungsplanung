@@ -40,7 +40,12 @@ const syncTables = {
   'observation_items',
   'observation_templates',
   'lessons',
+  'duty_categories',
+  'duty_types',
 };
+
+/// Tabellen, die nur Administrator und TL / Wehrführer ändern dürfen.
+const managedTables = {'duty_categories', 'duty_types'};
 
 /// Einstellungen, die für alle Geräte gelten.
 const sharedSettings = {'org_name', 'profile_id', 'approval_required', 'mk_reservations'};
@@ -242,6 +247,10 @@ class Store {
         // Unverändert (z. B. gerade erst abgeholt): nicht erneut verteilen.
         if (existing != null && existing['data'] == jsonEncode(data)) {
           accepted++;
+          continue;
+        }
+        if (managedTables.contains(table) && !Roles.canApprove(user.role)) {
+          reject('Kategorien ändern nur Administrator und TL / Wehrführer');
           continue;
         }
         if (table == 'exercises' && !Roles.canApprove(user.role) && approvalRequired) {

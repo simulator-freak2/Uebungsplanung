@@ -18,6 +18,7 @@ const templateVersion = 1;
 Future<String> exportTemplate(Repositories repo, String exerciseId) async {
   final d = (await repo.exercises.detail(exerciseId))!;
   final e = d.exercise;
+  final (cat, type) = (await repo.duty.catalog()).resolve(e);
   final vehicles = await repo.vehicles.watchAllDetails().first;
   String? vehicleName(String? id) => id == null ? null : vehicles[id]?.vehicle?.name;
   String? patternName(String vehicleId, String? patternId) =>
@@ -30,7 +31,8 @@ Future<String> exportTemplate(Repositories repo, String exerciseId) async {
     'format': templateFormat,
     'version': templateVersion,
     'titel': e.title,
-    'kategorie': e.category,
+    'kategorie': cat?.name,
+    'dienstart': type?.name,
     'beginn': e.startMinutes,
     'ende': e.endMinutes,
     'ort': e.location,
@@ -105,7 +107,11 @@ class TemplateImportResult {
 }
 
 /// Legt aus einer Vorlagendatei eine neue Vorlage an.
-Future<TemplateImportResult> importTemplate(Repositories repo, String text) async {
+///
+/// Kategorie und Dienstart werden über den Namen zugeordnet. Mit
+/// [createCategories] werden fehlende angelegt, sonst bleibt die Vorlage
+/// ohne Kategorie.
+Future<TemplateImportResult> importTemplate(Repositories repo, String text, {bool createCategories = true}) async {
   final j = jsonDecode(text) as Map<String, dynamic>;
   if (j['format'] != templateFormat) throw const FormatException('Keine Übungsplaner-Vorlage');
   final db = repo.db;
@@ -119,6 +125,8 @@ Future<TemplateImportResult> importTemplate(Repositories repo, String text) asyn
   if (j['stichwort'] != null && kw == null) skipped.add('Alarmstichwort „${j['stichwort']}“');
   List<Map<String, dynamic>> list(String key) => [for (final x in (j[key] as List? ?? const [])) x as Map<String, dynamic>];
   String? s(Object? v) => v == null || '$v'.trim().isEmpty ? null : '$v';
+  final (catId, typeId) = await repo.duty.findByName(s(j['kategorie']), s(j['dienstart']), create: createCategories);
+  if (s(j['kategorie']) != null && catId == null) skipped.add('Kategorie „${j['kategorie']}“');
 
   final id = await db.transaction(() async {
     final alarm = (j['alarm'] as Map<String, dynamic>?) ?? const {};
@@ -138,7 +146,8 @@ Future<TemplateImportResult> importTemplate(Repositories repo, String text) asyn
           alarmReporter: Value(s(alarm['melder'])),
           alarmSpecialRights: Value(alarm['sonderrechte'] as bool?),
           alarmVehicles: Value(s(alarm['fahrzeuge'])),
-          category: Value(s(j['kategorie']) ?? 'praxis'),
+          categoryId: Value(catId),
+          dutyTypeId: Value(typeId),
           isTemplate: const Value(true),
           mapLat: Value(((j['karte'] as Map?)?['lat'] as num?)?.toDouble()),
           mapLon: Value(((j['karte'] as Map?)?['lon'] as num?)?.toDouble()),

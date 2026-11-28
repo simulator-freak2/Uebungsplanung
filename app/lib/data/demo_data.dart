@@ -1,4 +1,5 @@
 import 'documents_repository.dart';
+import 'duty_catalog.dart';
 import 'exercise_repository.dart';
 import 'lead_functions.dart';
 import 'profile.dart';
@@ -15,6 +16,7 @@ Future<bool> canLoadDemo(Repositories repo) async =>
 /// Dienstplan und eine vollständig ausgearbeitete Übung).
 Future<void> loadDemoData(Repositories repo, OrgProfile profile) async {
   final fw = profile.id == 'feuerwehr';
+  await repo.duty.applyDefaults(profile.dutyCategories.isEmpty ? legacyCategoryDefs(profile.id) : profile.dutyCategories);
   final q = repo.qualifications.ensure;
   final year = DateTime.now().year + (DateTime.now().month >= 11 ? 1 : 0);
 
@@ -123,7 +125,8 @@ Future<void> loadDemoData(Repositories repo, OrgProfile profile) async {
         ];
   final checks = profile.safetyChecklist;
   for (final (m, d, title, cat) in plan) {
-    await repo.exercises.create(ExerciseInput(title: title, date: DateTime(year, m, d), startMinutes: 19 * 60, endMinutes: 21 * 60 + 30, category: cat), safetyChecklist: checks);
+    final (catId, typeId) = legacyCategoryIds[cat]!;
+    await repo.exercises.create(ExerciseInput(title: title, date: DateTime(year, m, d), startMinutes: 19 * 60, endMinutes: 21 * 60 + 30, categoryId: catId, dutyTypeId: typeId), safetyChecklist: checks);
   }
 
   // Vollständig ausgearbeitete Übung

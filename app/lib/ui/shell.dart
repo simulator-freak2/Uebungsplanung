@@ -31,7 +31,7 @@ final _destinations = <_Dest>[
   _Dest('Alarmstichworte', Icons.notifications_active_outlined, (_) => const KeywordsPage()),
   _Dest('Personal', Icons.groups_outlined, (_) => const PersonalPage()),
   _Dest('Beobachtungspunkte', Icons.checklist_outlined, (_) => const ObservationCatalogPage()),
-  _Dest('Einstellungen', Icons.settings_outlined, (_) => const SettingsPage(), group: 'System'),
+  _Dest('Einstellungen', Icons.settings_outlined, (_) => const SectionNavigator(child: SettingsPage()), group: 'System'),
 ];
 
 /// Grundgerüst: Seitenleiste auf breiten Bildschirmen, Menü auf schmalen.

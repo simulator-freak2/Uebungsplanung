@@ -289,4 +289,52 @@ void main() {
     expect(d.runLeads.where((l) => l.name == 'Mimenbetreuung').length, 1);
     expect(d.runLeads.length, runDefaults.length);
   });
+
+  Future<(AppDatabase, Repositories)> reopen(File file, Future<void> Function(AppDatabase) downgrade) async {
+    var db = AppDatabase(NativeDatabase(file));
+    await downgrade(db);
+    await db.close();
+    db = AppDatabase(NativeDatabase(file));
+    return (db, Repositories(db));
+  }
+
+  Future<File> tempDb() async {
+    final dir = await Directory.systemTemp.createTemp('lead');
+    addTearDown(() => dir.delete(recursive: true));
+    return File('${dir.path}/db.sqlite');
+  }
+
+  test('Umstellung vom Organigramm-Vorabstand (7, ohne Dienstplan-Kategorien)', () async {
+    final file = await tempDb();
+    String? id;
+    final (db, r) = await reopen(file, (db) async {
+      final r = Repositories(db);
+      id = await r.exercises.create(ExerciseInput(title: 'Vorab', date: DateTime(2026), startMinutes: 1140));
+      await db.customStatement('DROP TABLE duty_categories');
+      await db.customStatement('DROP TABLE duty_types');
+      await db.customStatement('ALTER TABLE exercises DROP COLUMN category_id');
+      await db.customStatement('ALTER TABLE exercises DROP COLUMN duty_type_id');
+      await db.customStatement('PRAGMA user_version = 7');
+    });
+    addTearDown(db.close);
+    final d = (await r.exercises.detail(id!))!;
+    expect(d.commandLeads.single.name, defaultLeadName);
+    expect(d.runLeads.length, runDefaults.length);
+    expect(d.exercise.categoryId, isNotNull); // Kategorie aus der alten Einteilung übernommen
+  });
+
+  test('Umstellung vom Dienstplan-Stand (6, ohne Führungsfunktionen)', () async {
+    final file = await tempDb();
+    String? id;
+    final (db, r) = await reopen(file, (db) async {
+      final r = Repositories(db);
+      id = await r.exercises.create(ExerciseInput(title: 'Dienstplan', date: DateTime(2026), startMinutes: 1140));
+      await db.customStatement('DROP TABLE exercise_lead_functions');
+      await db.customStatement('PRAGMA user_version = 6');
+    });
+    addTearDown(db.close);
+    final d = (await r.exercises.detail(id!))!;
+    expect(d.commandLeads.single.name, defaultLeadName);
+    expect(d.runLeads.length, runDefaults.length);
+  });
 }

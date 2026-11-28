@@ -173,5 +173,68 @@
     "Abbruchsignal festgelegt und bekannt gegeben („Übung Stopp“ über Funk)",
     "Echte Einsätze: Einsatzbereitschaft während der Übung geklärt",
     "Hygiene- und Infektionsschutz beachtet"
+  ],
+  "dienstkategorien": [
+    {
+      "id": "uebungsdienst",
+      "name": "Bereitschaftsabend",
+      "farbe": "#C8102E",
+      "dienstarten": [
+        {
+          "id": "praxis",
+          "name": "Praxis",
+          "kuerzel": "P"
+        },
+        {
+          "id": "theorie",
+          "name": "Theorie",
+          "kuerzel": "T"
+        },
+        {
+          "id": "sonderdienst",
+          "name": "Sonderdienst / Gemeinsame Übung",
+          "kuerzel": "S"
+        }
+      ]
+    },
+    {
+      "id": "sanitaetsdienst",
+      "name": "Sanitätsdienst",
+      "farbe": "#5B8C3A",
+      "dienstarten": [
+        {
+          "id": "einweisung",
+          "name": "Einweisung",
+          "kuerzel": "E"
+        },
+        {
+          "id": "dienst",
+          "name": "Dienst",
+          "kuerzel": "D"
+        }
+      ]
+    },
+    {
+      "id": "jugend",
+      "name": "Jugendrotkreuz",
+      "farbe": "#2E7DB5",
+      "dienstarten": [
+        {
+          "id": "praxis",
+          "name": "Praxis",
+          "kuerzel": "P"
+        },
+        {
+          "id": "theorie",
+          "name": "Theorie",
+          "kuerzel": "T"
+        },
+        {
+          "id": "sonderdienst",
+          "name": "Sonderdienst / Ausflug",
+          "kuerzel": "S"
+        }
+      ]
+    }
   ]
 }
