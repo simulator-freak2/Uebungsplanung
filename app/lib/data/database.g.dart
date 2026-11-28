@@ -4115,6 +4115,28 @@ class $ExercisesTable extends Exercises
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta(
+    'categoryId',
+  );
+  @override
+  late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
+    'category_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dutyTypeIdMeta = const VerificationMeta(
+    'dutyTypeId',
+  );
+  @override
+  late final GeneratedColumn<String> dutyTypeId = GeneratedColumn<String>(
+    'duty_type_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4149,6 +4171,8 @@ class $ExercisesTable extends Exercises
     mapZoom,
     sketch,
     sketchPng,
+    categoryId,
+    dutyTypeId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4379,6 +4403,21 @@ class $ExercisesTable extends Exercises
         sketchPng.isAcceptableOrUnknown(data['sketch_png']!, _sketchPngMeta),
       );
     }
+    if (data.containsKey('category_id')) {
+      context.handle(
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
+      );
+    }
+    if (data.containsKey('duty_type_id')) {
+      context.handle(
+        _dutyTypeIdMeta,
+        dutyTypeId.isAcceptableOrUnknown(
+          data['duty_type_id']!,
+          _dutyTypeIdMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4516,6 +4555,14 @@ class $ExercisesTable extends Exercises
         DriftSqlType.string,
         data['${effectivePrefix}sketch_png'],
       ),
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_id'],
+      ),
+      dutyTypeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}duty_type_id'],
+      ),
     );
   }
 
@@ -4560,7 +4607,9 @@ class Exercise extends DataClass implements Insertable<Exercise> {
   /// `null` = aus dem Alarmierungsplan (Erstalarm) übernehmen.
   final String? alarmVehicles;
 
-  /// `praxis`, `theorie`, `sonderdienst`, `jugend`
+  /// Alte, feste Kategorie (`praxis`, `theorie`, `sonderdienst`, `jugend`).
+  /// Seit Version 6 nur noch für die Übernahme alter Daten und als Ersatz,
+  /// wenn [categoryId] fehlt (siehe `DutyCatalog.resolve`).
   final String category;
 
   /// Vorlage statt echter Übung (Datum ist dann ohne Bedeutung).
@@ -4578,6 +4627,8 @@ class Exercise extends DataClass implements Insertable<Exercise> {
 
   /// Bild der Lageskizze für die Übungsmappe (PNG, Base64).
   final String? sketchPng;
+  final String? categoryId;
+  final String? dutyTypeId;
   const Exercise({
     required this.id,
     required this.updatedAt,
@@ -4611,6 +4662,8 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     this.mapZoom,
     required this.sketch,
     this.sketchPng,
+    this.categoryId,
+    this.dutyTypeId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4683,6 +4736,12 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     if (!nullToAbsent || sketchPng != null) {
       map['sketch_png'] = Variable<String>(sketchPng);
     }
+    if (!nullToAbsent || categoryId != null) {
+      map['category_id'] = Variable<String>(categoryId);
+    }
+    if (!nullToAbsent || dutyTypeId != null) {
+      map['duty_type_id'] = Variable<String>(dutyTypeId);
+    }
     return map;
   }
 
@@ -4754,6 +4813,12 @@ class Exercise extends DataClass implements Insertable<Exercise> {
       sketchPng: sketchPng == null && nullToAbsent
           ? const Value.absent()
           : Value(sketchPng),
+      categoryId: categoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryId),
+      dutyTypeId: dutyTypeId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dutyTypeId),
     );
   }
 
@@ -4799,6 +4864,8 @@ class Exercise extends DataClass implements Insertable<Exercise> {
       mapZoom: serializer.fromJson<double?>(json['mapZoom']),
       sketch: serializer.fromJson<String>(json['sketch']),
       sketchPng: serializer.fromJson<String?>(json['sketchPng']),
+      categoryId: serializer.fromJson<String?>(json['categoryId']),
+      dutyTypeId: serializer.fromJson<String?>(json['dutyTypeId']),
     );
   }
   @override
@@ -4837,6 +4904,8 @@ class Exercise extends DataClass implements Insertable<Exercise> {
       'mapZoom': serializer.toJson<double?>(mapZoom),
       'sketch': serializer.toJson<String>(sketch),
       'sketchPng': serializer.toJson<String?>(sketchPng),
+      'categoryId': serializer.toJson<String?>(categoryId),
+      'dutyTypeId': serializer.toJson<String?>(dutyTypeId),
     };
   }
 
@@ -4873,6 +4942,8 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     Value<double?> mapZoom = const Value.absent(),
     String? sketch,
     Value<String?> sketchPng = const Value.absent(),
+    Value<String?> categoryId = const Value.absent(),
+    Value<String?> dutyTypeId = const Value.absent(),
   }) => Exercise(
     id: id ?? this.id,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -4914,6 +4985,8 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     mapZoom: mapZoom.present ? mapZoom.value : this.mapZoom,
     sketch: sketch ?? this.sketch,
     sketchPng: sketchPng.present ? sketchPng.value : this.sketchPng,
+    categoryId: categoryId.present ? categoryId.value : this.categoryId,
+    dutyTypeId: dutyTypeId.present ? dutyTypeId.value : this.dutyTypeId,
   );
   Exercise copyWithCompanion(ExercisesCompanion data) {
     return Exercise(
@@ -4975,6 +5048,12 @@ class Exercise extends DataClass implements Insertable<Exercise> {
       mapZoom: data.mapZoom.present ? data.mapZoom.value : this.mapZoom,
       sketch: data.sketch.present ? data.sketch.value : this.sketch,
       sketchPng: data.sketchPng.present ? data.sketchPng.value : this.sketchPng,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
+      dutyTypeId: data.dutyTypeId.present
+          ? data.dutyTypeId.value
+          : this.dutyTypeId,
     );
   }
 
@@ -5012,7 +5091,9 @@ class Exercise extends DataClass implements Insertable<Exercise> {
           ..write('mapLon: $mapLon, ')
           ..write('mapZoom: $mapZoom, ')
           ..write('sketch: $sketch, ')
-          ..write('sketchPng: $sketchPng')
+          ..write('sketchPng: $sketchPng, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('dutyTypeId: $dutyTypeId')
           ..write(')'))
         .toString();
   }
@@ -5051,6 +5132,8 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     mapZoom,
     sketch,
     sketchPng,
+    categoryId,
+    dutyTypeId,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -5087,7 +5170,9 @@ class Exercise extends DataClass implements Insertable<Exercise> {
           other.mapLon == this.mapLon &&
           other.mapZoom == this.mapZoom &&
           other.sketch == this.sketch &&
-          other.sketchPng == this.sketchPng);
+          other.sketchPng == this.sketchPng &&
+          other.categoryId == this.categoryId &&
+          other.dutyTypeId == this.dutyTypeId);
 }
 
 class ExercisesCompanion extends UpdateCompanion<Exercise> {
@@ -5123,6 +5208,8 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
   final Value<double?> mapZoom;
   final Value<String> sketch;
   final Value<String?> sketchPng;
+  final Value<String?> categoryId;
+  final Value<String?> dutyTypeId;
   final Value<int> rowid;
   const ExercisesCompanion({
     this.id = const Value.absent(),
@@ -5157,6 +5244,8 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     this.mapZoom = const Value.absent(),
     this.sketch = const Value.absent(),
     this.sketchPng = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.dutyTypeId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ExercisesCompanion.insert({
@@ -5192,6 +5281,8 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     this.mapZoom = const Value.absent(),
     this.sketch = const Value.absent(),
     this.sketchPng = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.dutyTypeId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : title = Value(title),
        date = Value(date);
@@ -5228,6 +5319,8 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     Expression<double>? mapZoom,
     Expression<String>? sketch,
     Expression<String>? sketchPng,
+    Expression<String>? categoryId,
+    Expression<String>? dutyTypeId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -5265,6 +5358,8 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
       if (mapZoom != null) 'map_zoom': mapZoom,
       if (sketch != null) 'sketch': sketch,
       if (sketchPng != null) 'sketch_png': sketchPng,
+      if (categoryId != null) 'category_id': categoryId,
+      if (dutyTypeId != null) 'duty_type_id': dutyTypeId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5302,6 +5397,8 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     Value<double?>? mapZoom,
     Value<String>? sketch,
     Value<String?>? sketchPng,
+    Value<String?>? categoryId,
+    Value<String?>? dutyTypeId,
     Value<int>? rowid,
   }) {
     return ExercisesCompanion(
@@ -5337,6 +5434,8 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
       mapZoom: mapZoom ?? this.mapZoom,
       sketch: sketch ?? this.sketch,
       sketchPng: sketchPng ?? this.sketchPng,
+      categoryId: categoryId ?? this.categoryId,
+      dutyTypeId: dutyTypeId ?? this.dutyTypeId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5440,6 +5539,12 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     if (sketchPng.present) {
       map['sketch_png'] = Variable<String>(sketchPng.value);
     }
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (dutyTypeId.present) {
+      map['duty_type_id'] = Variable<String>(dutyTypeId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -5481,6 +5586,8 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
           ..write('mapZoom: $mapZoom, ')
           ..write('sketch: $sketch, ')
           ..write('sketchPng: $sketchPng, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('dutyTypeId: $dutyTypeId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -12127,6 +12234,857 @@ class MkMaterialsCompanion extends UpdateCompanion<MkMaterial> {
   }
 }
 
+class $DutyCategoriesTable extends DutyCategories
+    with TableInfo<$DutyCategoriesTable, DutyCategory> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DutyCategoriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: () => _uuid.v4(),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _colorMeta = const VerificationMeta('color');
+  @override
+  late final GeneratedColumn<int> color = GeneratedColumn<int>(
+    'color',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0xFFC8102E),
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    updatedAt,
+    deleted,
+    name,
+    color,
+    sortOrder,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'duty_categories';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DutyCategory> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('color')) {
+      context.handle(
+        _colorMeta,
+        color.isAcceptableOrUnknown(data['color']!, _colorMeta),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DutyCategory map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DutyCategory(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      color: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}color'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+    );
+  }
+
+  @override
+  $DutyCategoriesTable createAlias(String alias) {
+    return $DutyCategoriesTable(attachedDatabase, alias);
+  }
+}
+
+class DutyCategory extends DataClass implements Insertable<DutyCategory> {
+  final String id;
+  final DateTime updatedAt;
+  final bool deleted;
+  final String name;
+
+  /// Farbe als ARGB-Wert.
+  final int color;
+  final int sortOrder;
+  const DutyCategory({
+    required this.id,
+    required this.updatedAt,
+    required this.deleted,
+    required this.name,
+    required this.color,
+    required this.sortOrder,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['deleted'] = Variable<bool>(deleted);
+    map['name'] = Variable<String>(name);
+    map['color'] = Variable<int>(color);
+    map['sort_order'] = Variable<int>(sortOrder);
+    return map;
+  }
+
+  DutyCategoriesCompanion toCompanion(bool nullToAbsent) {
+    return DutyCategoriesCompanion(
+      id: Value(id),
+      updatedAt: Value(updatedAt),
+      deleted: Value(deleted),
+      name: Value(name),
+      color: Value(color),
+      sortOrder: Value(sortOrder),
+    );
+  }
+
+  factory DutyCategory.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DutyCategory(
+      id: serializer.fromJson<String>(json['id']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+      name: serializer.fromJson<String>(json['name']),
+      color: serializer.fromJson<int>(json['color']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deleted': serializer.toJson<bool>(deleted),
+      'name': serializer.toJson<String>(name),
+      'color': serializer.toJson<int>(color),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+    };
+  }
+
+  DutyCategory copyWith({
+    String? id,
+    DateTime? updatedAt,
+    bool? deleted,
+    String? name,
+    int? color,
+    int? sortOrder,
+  }) => DutyCategory(
+    id: id ?? this.id,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deleted: deleted ?? this.deleted,
+    name: name ?? this.name,
+    color: color ?? this.color,
+    sortOrder: sortOrder ?? this.sortOrder,
+  );
+  DutyCategory copyWithCompanion(DutyCategoriesCompanion data) {
+    return DutyCategory(
+      id: data.id.present ? data.id.value : this.id,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      name: data.name.present ? data.name.value : this.name,
+      color: data.color.present ? data.color.value : this.color,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DutyCategory(')
+          ..write('id: $id, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deleted: $deleted, ')
+          ..write('name: $name, ')
+          ..write('color: $color, ')
+          ..write('sortOrder: $sortOrder')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, updatedAt, deleted, name, color, sortOrder);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DutyCategory &&
+          other.id == this.id &&
+          other.updatedAt == this.updatedAt &&
+          other.deleted == this.deleted &&
+          other.name == this.name &&
+          other.color == this.color &&
+          other.sortOrder == this.sortOrder);
+}
+
+class DutyCategoriesCompanion extends UpdateCompanion<DutyCategory> {
+  final Value<String> id;
+  final Value<DateTime> updatedAt;
+  final Value<bool> deleted;
+  final Value<String> name;
+  final Value<int> color;
+  final Value<int> sortOrder;
+  final Value<int> rowid;
+  const DutyCategoriesCompanion({
+    this.id = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.name = const Value.absent(),
+    this.color = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DutyCategoriesCompanion.insert({
+    this.id = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deleted = const Value.absent(),
+    required String name,
+    this.color = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : name = Value(name);
+  static Insertable<DutyCategory> custom({
+    Expression<String>? id,
+    Expression<DateTime>? updatedAt,
+    Expression<bool>? deleted,
+    Expression<String>? name,
+    Expression<int>? color,
+    Expression<int>? sortOrder,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deleted != null) 'deleted': deleted,
+      if (name != null) 'name': name,
+      if (color != null) 'color': color,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DutyCategoriesCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? updatedAt,
+    Value<bool>? deleted,
+    Value<String>? name,
+    Value<int>? color,
+    Value<int>? sortOrder,
+    Value<int>? rowid,
+  }) {
+    return DutyCategoriesCompanion(
+      id: id ?? this.id,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deleted: deleted ?? this.deleted,
+      name: name ?? this.name,
+      color: color ?? this.color,
+      sortOrder: sortOrder ?? this.sortOrder,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (color.present) {
+      map['color'] = Variable<int>(color.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DutyCategoriesCompanion(')
+          ..write('id: $id, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deleted: $deleted, ')
+          ..write('name: $name, ')
+          ..write('color: $color, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $DutyTypesTable extends DutyTypes
+    with TableInfo<$DutyTypesTable, DutyType> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DutyTypesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: () => _uuid.v4(),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta(
+    'categoryId',
+  );
+  @override
+  late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
+    'category_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _shortMeta = const VerificationMeta('short');
+  @override
+  late final GeneratedColumn<String> short = GeneratedColumn<String>(
+    'short',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    updatedAt,
+    deleted,
+    categoryId,
+    name,
+    short,
+    sortOrder,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'duty_types';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DutyType> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('short')) {
+      context.handle(
+        _shortMeta,
+        short.isAcceptableOrUnknown(data['short']!, _shortMeta),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DutyType map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DutyType(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      short: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}short'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+    );
+  }
+
+  @override
+  $DutyTypesTable createAlias(String alias) {
+    return $DutyTypesTable(attachedDatabase, alias);
+  }
+}
+
+class DutyType extends DataClass implements Insertable<DutyType> {
+  final String id;
+  final DateTime updatedAt;
+  final bool deleted;
+  final String categoryId;
+  final String name;
+
+  /// Kurzzeichen am Termin im Dienstplan (1–3 Zeichen).
+  final String short;
+  final int sortOrder;
+  const DutyType({
+    required this.id,
+    required this.updatedAt,
+    required this.deleted,
+    required this.categoryId,
+    required this.name,
+    required this.short,
+    required this.sortOrder,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['deleted'] = Variable<bool>(deleted);
+    map['category_id'] = Variable<String>(categoryId);
+    map['name'] = Variable<String>(name);
+    map['short'] = Variable<String>(short);
+    map['sort_order'] = Variable<int>(sortOrder);
+    return map;
+  }
+
+  DutyTypesCompanion toCompanion(bool nullToAbsent) {
+    return DutyTypesCompanion(
+      id: Value(id),
+      updatedAt: Value(updatedAt),
+      deleted: Value(deleted),
+      categoryId: Value(categoryId),
+      name: Value(name),
+      short: Value(short),
+      sortOrder: Value(sortOrder),
+    );
+  }
+
+  factory DutyType.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DutyType(
+      id: serializer.fromJson<String>(json['id']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+      categoryId: serializer.fromJson<String>(json['categoryId']),
+      name: serializer.fromJson<String>(json['name']),
+      short: serializer.fromJson<String>(json['short']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deleted': serializer.toJson<bool>(deleted),
+      'categoryId': serializer.toJson<String>(categoryId),
+      'name': serializer.toJson<String>(name),
+      'short': serializer.toJson<String>(short),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+    };
+  }
+
+  DutyType copyWith({
+    String? id,
+    DateTime? updatedAt,
+    bool? deleted,
+    String? categoryId,
+    String? name,
+    String? short,
+    int? sortOrder,
+  }) => DutyType(
+    id: id ?? this.id,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deleted: deleted ?? this.deleted,
+    categoryId: categoryId ?? this.categoryId,
+    name: name ?? this.name,
+    short: short ?? this.short,
+    sortOrder: sortOrder ?? this.sortOrder,
+  );
+  DutyType copyWithCompanion(DutyTypesCompanion data) {
+    return DutyType(
+      id: data.id.present ? data.id.value : this.id,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
+      name: data.name.present ? data.name.value : this.name,
+      short: data.short.present ? data.short.value : this.short,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DutyType(')
+          ..write('id: $id, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deleted: $deleted, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('name: $name, ')
+          ..write('short: $short, ')
+          ..write('sortOrder: $sortOrder')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, updatedAt, deleted, categoryId, name, short, sortOrder);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DutyType &&
+          other.id == this.id &&
+          other.updatedAt == this.updatedAt &&
+          other.deleted == this.deleted &&
+          other.categoryId == this.categoryId &&
+          other.name == this.name &&
+          other.short == this.short &&
+          other.sortOrder == this.sortOrder);
+}
+
+class DutyTypesCompanion extends UpdateCompanion<DutyType> {
+  final Value<String> id;
+  final Value<DateTime> updatedAt;
+  final Value<bool> deleted;
+  final Value<String> categoryId;
+  final Value<String> name;
+  final Value<String> short;
+  final Value<int> sortOrder;
+  final Value<int> rowid;
+  const DutyTypesCompanion({
+    this.id = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.short = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DutyTypesCompanion.insert({
+    this.id = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deleted = const Value.absent(),
+    required String categoryId,
+    required String name,
+    this.short = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : categoryId = Value(categoryId),
+       name = Value(name);
+  static Insertable<DutyType> custom({
+    Expression<String>? id,
+    Expression<DateTime>? updatedAt,
+    Expression<bool>? deleted,
+    Expression<String>? categoryId,
+    Expression<String>? name,
+    Expression<String>? short,
+    Expression<int>? sortOrder,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deleted != null) 'deleted': deleted,
+      if (categoryId != null) 'category_id': categoryId,
+      if (name != null) 'name': name,
+      if (short != null) 'short': short,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DutyTypesCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? updatedAt,
+    Value<bool>? deleted,
+    Value<String>? categoryId,
+    Value<String>? name,
+    Value<String>? short,
+    Value<int>? sortOrder,
+    Value<int>? rowid,
+  }) {
+    return DutyTypesCompanion(
+      id: id ?? this.id,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deleted: deleted ?? this.deleted,
+      categoryId: categoryId ?? this.categoryId,
+      name: name ?? this.name,
+      short: short ?? this.short,
+      sortOrder: sortOrder ?? this.sortOrder,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (short.present) {
+      map['short'] = Variable<String>(short.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DutyTypesCompanion(')
+          ..write('id: $id, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deleted: $deleted, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('name: $name, ')
+          ..write('short: $short, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -12163,6 +13121,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $ObservationTemplatesTable(this);
   late final $LessonsTable lessons = $LessonsTable(this);
   late final $MkMaterialsTable mkMaterials = $MkMaterialsTable(this);
+  late final $DutyCategoriesTable dutyCategories = $DutyCategoriesTable(this);
+  late final $DutyTypesTable dutyTypes = $DutyTypesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -12190,6 +13150,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     observationTemplates,
     lessons,
     mkMaterials,
+    dutyCategories,
+    dutyTypes,
   ];
 }
 
@@ -14307,6 +15269,8 @@ typedef $$ExercisesTableCreateCompanionBuilder = ExercisesCompanion Function({
   Value<double?> mapZoom,
   Value<String> sketch,
   Value<String?> sketchPng,
+  Value<String?> categoryId,
+  Value<String?> dutyTypeId,
   Value<int> rowid,
 });
 typedef $$ExercisesTableUpdateCompanionBuilder = ExercisesCompanion Function({
@@ -14342,6 +15306,8 @@ typedef $$ExercisesTableUpdateCompanionBuilder = ExercisesCompanion Function({
   Value<double?> mapZoom,
   Value<String> sketch,
   Value<String?> sketchPng,
+  Value<String?> categoryId,
+  Value<String?> dutyTypeId,
   Value<int> rowid,
 });
 
@@ -14511,6 +15477,16 @@ class $$ExercisesTableFilterComposer
 
   ColumnFilters<String> get sketchPng => $composableBuilder(
     column: $table.sketchPng,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dutyTypeId => $composableBuilder(
+    column: $table.dutyTypeId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -14683,6 +15659,16 @@ class $$ExercisesTableOrderingComposer
     column: $table.sketchPng,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dutyTypeId => $composableBuilder(
+    column: $table.dutyTypeId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ExercisesTableAnnotationComposer
@@ -14815,6 +15801,16 @@ class $$ExercisesTableAnnotationComposer
 
   GeneratedColumn<String> get sketchPng =>
       $composableBuilder(column: $table.sketchPng, builder: (column) => column);
+
+  GeneratedColumn<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get dutyTypeId => $composableBuilder(
+    column: $table.dutyTypeId,
+    builder: (column) => column,
+  );
 }
 
 class $$ExercisesTableTableManager
@@ -14877,6 +15873,8 @@ class $$ExercisesTableTableManager
                 Value<double?> mapZoom = const Value.absent(),
                 Value<String> sketch = const Value.absent(),
                 Value<String?> sketchPng = const Value.absent(),
+                Value<String?> categoryId = const Value.absent(),
+                Value<String?> dutyTypeId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExercisesCompanion(
                 id: id,
@@ -14911,6 +15909,8 @@ class $$ExercisesTableTableManager
                 mapZoom: mapZoom,
                 sketch: sketch,
                 sketchPng: sketchPng,
+                categoryId: categoryId,
+                dutyTypeId: dutyTypeId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -14947,6 +15947,8 @@ class $$ExercisesTableTableManager
                 Value<double?> mapZoom = const Value.absent(),
                 Value<String> sketch = const Value.absent(),
                 Value<String?> sketchPng = const Value.absent(),
+                Value<String?> categoryId = const Value.absent(),
+                Value<String?> dutyTypeId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExercisesCompanion.insert(
                 id: id,
@@ -14981,6 +15983,8 @@ class $$ExercisesTableTableManager
                 mapZoom: mapZoom,
                 sketch: sketch,
                 sketchPng: sketchPng,
+                categoryId: categoryId,
+                dutyTypeId: dutyTypeId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -18493,6 +19497,477 @@ typedef $$MkMaterialsTableProcessedTableManager =
       MkMaterial,
       PrefetchHooks Function()
     >;
+typedef $$DutyCategoriesTableCreateCompanionBuilder =
+    DutyCategoriesCompanion Function({
+      Value<String> id,
+      Value<DateTime> updatedAt,
+      Value<bool> deleted,
+      required String name,
+      Value<int> color,
+      Value<int> sortOrder,
+      Value<int> rowid,
+    });
+typedef $$DutyCategoriesTableUpdateCompanionBuilder =
+    DutyCategoriesCompanion Function({
+      Value<String> id,
+      Value<DateTime> updatedAt,
+      Value<bool> deleted,
+      Value<String> name,
+      Value<int> color,
+      Value<int> sortOrder,
+      Value<int> rowid,
+    });
+
+class $$DutyCategoriesTableFilterComposer
+    extends Composer<_$AppDatabase, $DutyCategoriesTable> {
+  $$DutyCategoriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DutyCategoriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $DutyCategoriesTable> {
+  $$DutyCategoriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DutyCategoriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DutyCategoriesTable> {
+  $$DutyCategoriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<int> get color =>
+      $composableBuilder(column: $table.color, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+}
+
+class $$DutyCategoriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DutyCategoriesTable,
+          DutyCategory,
+          $$DutyCategoriesTableFilterComposer,
+          $$DutyCategoriesTableOrderingComposer,
+          $$DutyCategoriesTableAnnotationComposer,
+          $$DutyCategoriesTableCreateCompanionBuilder,
+          $$DutyCategoriesTableUpdateCompanionBuilder,
+          (
+            DutyCategory,
+            BaseReferences<_$AppDatabase, $DutyCategoriesTable, DutyCategory>,
+          ),
+          DutyCategory,
+          PrefetchHooks Function()
+        > {
+  $$DutyCategoriesTableTableManager(
+    _$AppDatabase db,
+    $DutyCategoriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DutyCategoriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DutyCategoriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DutyCategoriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<int> color = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DutyCategoriesCompanion(
+                id: id,
+                updatedAt: updatedAt,
+                deleted: deleted,
+                name: name,
+                color: color,
+                sortOrder: sortOrder,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                required String name,
+                Value<int> color = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DutyCategoriesCompanion.insert(
+                id: id,
+                updatedAt: updatedAt,
+                deleted: deleted,
+                name: name,
+                color: color,
+                sortOrder: sortOrder,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DutyCategoriesTable, DutyCategory>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $DutyCategoriesTable,
+                    DutyCategory
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DutyCategoriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DutyCategoriesTable,
+      DutyCategory,
+      $$DutyCategoriesTableFilterComposer,
+      $$DutyCategoriesTableOrderingComposer,
+      $$DutyCategoriesTableAnnotationComposer,
+      $$DutyCategoriesTableCreateCompanionBuilder,
+      $$DutyCategoriesTableUpdateCompanionBuilder,
+      (
+        DutyCategory,
+        BaseReferences<_$AppDatabase, $DutyCategoriesTable, DutyCategory>,
+      ),
+      DutyCategory,
+      PrefetchHooks Function()
+    >;
+typedef $$DutyTypesTableCreateCompanionBuilder = DutyTypesCompanion Function({
+  Value<String> id,
+  Value<DateTime> updatedAt,
+  Value<bool> deleted,
+  required String categoryId,
+  required String name,
+  Value<String> short,
+  Value<int> sortOrder,
+  Value<int> rowid,
+});
+typedef $$DutyTypesTableUpdateCompanionBuilder = DutyTypesCompanion Function({
+  Value<String> id,
+  Value<DateTime> updatedAt,
+  Value<bool> deleted,
+  Value<String> categoryId,
+  Value<String> name,
+  Value<String> short,
+  Value<int> sortOrder,
+  Value<int> rowid,
+});
+
+class $$DutyTypesTableFilterComposer
+    extends Composer<_$AppDatabase, $DutyTypesTable> {
+  $$DutyTypesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get short => $composableBuilder(
+    column: $table.short,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DutyTypesTableOrderingComposer
+    extends Composer<_$AppDatabase, $DutyTypesTable> {
+  $$DutyTypesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get short => $composableBuilder(
+    column: $table.short,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DutyTypesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DutyTypesTable> {
+  $$DutyTypesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+
+  GeneratedColumn<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get short =>
+      $composableBuilder(column: $table.short, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+}
+
+class $$DutyTypesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DutyTypesTable,
+          DutyType,
+          $$DutyTypesTableFilterComposer,
+          $$DutyTypesTableOrderingComposer,
+          $$DutyTypesTableAnnotationComposer,
+          $$DutyTypesTableCreateCompanionBuilder,
+          $$DutyTypesTableUpdateCompanionBuilder,
+          (DutyType, BaseReferences<_$AppDatabase, $DutyTypesTable, DutyType>),
+          DutyType,
+          PrefetchHooks Function()
+        > {
+  $$DutyTypesTableTableManager(_$AppDatabase db, $DutyTypesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DutyTypesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DutyTypesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DutyTypesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<String> categoryId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> short = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DutyTypesCompanion(
+                id: id,
+                updatedAt: updatedAt,
+                deleted: deleted,
+                categoryId: categoryId,
+                name: name,
+                short: short,
+                sortOrder: sortOrder,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                required String categoryId,
+                required String name,
+                Value<String> short = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DutyTypesCompanion.insert(
+                id: id,
+                updatedAt: updatedAt,
+                deleted: deleted,
+                categoryId: categoryId,
+                name: name,
+                short: short,
+                sortOrder: sortOrder,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DutyTypesTable, DutyType>(table),
+                  BaseReferences<_$AppDatabase, $DutyTypesTable, DutyType>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DutyTypesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DutyTypesTable,
+      DutyType,
+      $$DutyTypesTableFilterComposer,
+      $$DutyTypesTableOrderingComposer,
+      $$DutyTypesTableAnnotationComposer,
+      $$DutyTypesTableCreateCompanionBuilder,
+      $$DutyTypesTableUpdateCompanionBuilder,
+      (DutyType, BaseReferences<_$AppDatabase, $DutyTypesTable, DutyType>),
+      DutyType,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -18541,4 +20016,8 @@ class $AppDatabaseManager {
       $$LessonsTableTableManager(_db, _db.lessons);
   $$MkMaterialsTableTableManager get mkMaterials =>
       $$MkMaterialsTableTableManager(_db, _db.mkMaterials);
+  $$DutyCategoriesTableTableManager get dutyCategories =>
+      $$DutyCategoriesTableTableManager(_db, _db.dutyCategories);
+  $$DutyTypesTableTableManager get dutyTypes =>
+      $$DutyTypesTableTableManager(_db, _db.dutyTypes);
 }

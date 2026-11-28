@@ -5,14 +5,6 @@ import 'package:drift/drift.dart';
 import 'database.dart';
 
 /// Status einer Übung.
-/// Kategorien im Dienstplan.
-const exerciseCategories = {
-  'praxis': 'Praxis',
-  'theorie': 'Theorie / Unterricht',
-  'sonderdienst': 'Sonderdienst / gemeinsame Übung',
-  'jugend': 'Jugend',
-};
-
 abstract final class ExerciseStatus {
   static const draft = 'entwurf';
   static const submitted = 'zur_freigabe';
@@ -119,13 +111,16 @@ class ExerciseInput {
     this.unit,
     this.topic,
     this.keywordId,
-    this.category = 'praxis',
+    this.categoryId,
+    this.dutyTypeId,
     this.isTemplate = false,
   });
 
   final bool isTemplate;
 
-  final String category;
+  /// Kategorie und Dienstart im Dienstplan (siehe `DutyCatalog`).
+  final String? categoryId;
+  final String? dutyTypeId;
   final String? id;
   final String title;
   final DateTime date;
@@ -255,7 +250,8 @@ class ExerciseRepository {
               unit: Value(_clean(input.unit)),
               topic: Value(_clean(input.topic)),
               keywordId: Value(input.keywordId),
-              category: Value(input.category),
+              categoryId: Value(input.categoryId),
+              dutyTypeId: Value(input.dutyTypeId),
               isTemplate: Value(input.isTemplate),
             ));
         for (var i = 0; i < safetyChecklist.length; i++) {
@@ -278,9 +274,15 @@ class ExerciseRepository {
             unit: Value(_clean(input.unit)),
             topic: Value(_clean(input.topic)),
             keywordId: Value(input.keywordId),
-            category: Value(input.category),
+            categoryId: Value(input.categoryId),
+            dutyTypeId: Value(input.dutyTypeId),
             updatedAt: _now(),
           ));
+
+  /// Verschiebt eine Übung auf ein anderes Datum (Drag & Drop im
+  /// Dienstplan). Uhrzeit, Unterlagen und Freigabe bleiben unverändert.
+  Future<void> moveTo(String id, DateTime date) =>
+      _write(id, ExercisesCompanion(date: Value(DateTime(date.year, date.month, date.day))));
 
   Future<void> _write(String id, ExercisesCompanion c) =>
       (db.update(db.exercises)..where((t) => t.id.equals(id))).write(c.copyWith(updatedAt: _now()));
@@ -335,6 +337,8 @@ class ExerciseRepository {
               alarmSpecialRights: Value(e.alarmSpecialRights),
               alarmVehicles: Value(e.alarmVehicles),
               category: Value(e.category),
+              categoryId: Value(e.categoryId),
+              dutyTypeId: Value(e.dutyTypeId),
               isTemplate: Value(asTemplate),
               mapLat: Value(e.mapLat),
               mapLon: Value(e.mapLon),

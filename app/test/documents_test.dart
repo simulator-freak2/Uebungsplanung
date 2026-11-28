@@ -9,6 +9,7 @@ import 'package:uebungsplaner/data/database.dart';
 import 'package:uebungsplaner/data/demo_data.dart';
 import 'package:uebungsplaner/data/profile.dart';
 import 'package:uebungsplaner/data/documents_repository.dart';
+import 'package:uebungsplaner/data/duty_catalog.dart';
 import 'package:uebungsplaner/data/exercise_repository.dart';
 import 'package:uebungsplaner/data/repositories.dart';
 import 'package:uebungsplaner/data/template_io.dart';
@@ -29,6 +30,7 @@ void main() {
 
   /// Vollständig ausgearbeitete Beispielübung.
   Future<String> fullExercise() async {
+    await repo.duty.applyDefaults(legacyCategoryDefs('feuerwehr'));
     final hlf = await repo.vehicles.save(VehicleInput(name: 'HLF 20', callSign: 'Florian 1/46-1'));
     final gf = await repo.vehicles.addFunction(hlf, 'Gruppenführer', null);
     final pattern = await repo.vehicles.addPattern(hlf, 'Staffel (1/5)');
@@ -36,7 +38,7 @@ void main() {
     final becker = await repo.persons.save(PersonInput(lastName: 'Becker', firstName: 'Jonas'));
     final kw = await repo.keywords.save(KeywordInput(code: 'TH 2', description: 'VU P eingeklemmt'));
     final id = await repo.exercises.create(
-      ExerciseInput(title: 'VU eingeklemmt', date: DateTime(2027, 3, 4), startMinutes: 19 * 60, location: 'Bauhof', keywordId: kw, category: 'praxis'),
+      ExerciseInput(title: 'VU eingeklemmt', date: DateTime(2027, 3, 4), startMinutes: 19 * 60, location: 'Bauhof', keywordId: kw, categoryId: 'uebungsdienst', dutyTypeId: 'uebungsdienst-theorie'),
       safetyChecklist: ['GBU erstellt'],
     );
     final ex = repo.exercises, docs = repo.documents;
@@ -128,6 +130,16 @@ void main() {
     expect(d.roles.single.birthDate, DateTime(1981, 5, 14));
     expect(decodeEscalation(d.roles.single.escalation).single.behavior, 'Ansprechbar, stöhnt');
     expect(result.skipped, containsAll(['Alarmstichwort „TH 2“', 'Besetzungsmuster „Staffel (1/5)“ bei hlf 20']));
+    // Kategorie und Dienstart über den Namen, fehlende werden angelegt
+    final (cat, type) = (await other.duty.catalog()).resolve(d.exercise);
+    expect((cat?.name, type?.name), ('Übungsdienst', 'Theorie'));
+
+    // Ohne Recht zum Anlegen bleibt die Vorlage ohne Kategorie
+    final third = Repositories(AppDatabase(NativeDatabase.memory()));
+    final r3 = await importTemplate(third, text, createCategories: false);
+    expect((await third.duty.catalog()).isEmpty, isTrue);
+    expect(r3.skipped, contains('Kategorie „Übungsdienst“'));
+    await third.db.close();
     await other.db.close();
   });
 

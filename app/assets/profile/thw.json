@@ -192,5 +192,51 @@
     "Abbruchsignal festgelegt und bekannt gegeben („Übung Stopp“ über Funk)",
     "Echte Einsätze: Einsatzbereitschaft während der Übung geklärt",
     "Absicherung von Arbeitsbereichen (Last, Absturz, Verkehr)"
+  ],
+  "dienstkategorien": [
+    {
+      "id": "uebungsdienst",
+      "name": "Ausbildung",
+      "farbe": "#C8102E",
+      "dienstarten": [
+        {
+          "id": "praxis",
+          "name": "Praxis",
+          "kuerzel": "P"
+        },
+        {
+          "id": "theorie",
+          "name": "Theorie",
+          "kuerzel": "T"
+        },
+        {
+          "id": "sonderdienst",
+          "name": "Sonderdienst / Gemeinsame Übung",
+          "kuerzel": "S"
+        }
+      ]
+    },
+    {
+      "id": "jugend",
+      "name": "THW-Jugend",
+      "farbe": "#2E7DB5",
+      "dienstarten": [
+        {
+          "id": "praxis",
+          "name": "Praxis",
+          "kuerzel": "P"
+        },
+        {
+          "id": "theorie",
+          "name": "Theorie",
+          "kuerzel": "T"
+        },
+        {
+          "id": "sonderdienst",
+          "name": "Sonderdienst / Ausflug",
+          "kuerzel": "S"
+        }
+      ]
+    }
   ]
 }

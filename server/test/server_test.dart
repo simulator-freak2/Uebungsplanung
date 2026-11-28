@@ -101,6 +101,13 @@ void main() {
     (_, b) = await call('POST', '/api/v1/sync', token: planner, body: {'rows': [exercise('e2', 1, status: 'freigegeben')]});
     expect(b['accepted'], 1);
 
+    // Kategorien und Dienstarten nur Admin und TL / Wehrführer
+    Map<String, Object?> cat(int t) => {'table': 'duty_categories', 'data': {'id': 'uebungsdienst', 'name': 'Übungsdienst', 'color': 1, 'sort_order': 0, 'updated_at': t, 'deleted': false}};
+    (_, b) = await call('POST', '/api/v1/sync', token: planner, body: {'rows': [cat(1)]});
+    expect((b['rejected'] as List).single['reason'], contains('Kategorien'));
+    (_, b) = await call('POST', '/api/v1/sync', token: tl, body: {'rows': [cat(2)]});
+    expect(b['accepted'], 1);
+
     // Benutzerverwaltung nur für Admin
     expect((await call('GET', '/api/v1/users', token: planner)).$1, 403);
     expect(((await call('GET', '/api/v1/users', token: admin)).$2 as List).length, 4);
