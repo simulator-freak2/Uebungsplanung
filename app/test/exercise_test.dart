@@ -5,6 +5,7 @@ import 'package:uebungsplaner/data/database.dart';
 import 'package:uebungsplaner/data/exercise_repository.dart';
 import 'package:uebungsplaner/data/repositories.dart';
 import 'package:uebungsplaner/features/exercises/tab_alarm.dart';
+import 'package:uebungsplaner/util/time.dart' as t;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -136,5 +137,28 @@ void main() {
     final id = await r.exercises.create(ExerciseInput(title: 'Test', date: DateTime(2027), startMinutes: 1140));
     expect((await r.exercises.detail(id))!.exercise.title, 'Test');
     await db.close();
+  });
+
+  test('Verschieben in einen anderen Monat behält Wochentag und Woche', () {
+    // Do, 04.03.2027 = 1. Donnerstag → 1. Donnerstag im Mai = 06.05.2027
+    expect(t.moveToMonth(DateTime(2027, 3, 4), 2027, 5), DateTime(2027, 5, 6));
+    // Di, 09.03.2027 = 2. Dienstag → 2. Dienstag im Juni = 08.06.2027
+    expect(t.moveToMonth(DateTime(2027, 3, 9), 2027, 6), DateTime(2027, 6, 8));
+    // Mo, 29.03.2027 = 5. Montag → Februar hat keinen 5. Montag → 22.02.2027
+    expect(t.moveToMonth(DateTime(2027, 3, 29), 2027, 2), DateTime(2027, 2, 22));
+    for (var m = 1; m <= 12; m++) {
+      final d = t.moveToMonth(DateTime(2027, 3, 31), 2027, m);
+      expect(d.weekday, DateTime(2027, 3, 31).weekday);
+      expect(d.month, m);
+    }
+  });
+
+  test('setDate ändert nur das Datum', () async {
+    final id = await newExercise();
+    await repo.exercises.setDate(id, DateTime(2027, 5, 6, 13, 30));
+    final e = (await repo.exercises.detail(id))!.exercise;
+    expect(e.date, DateTime(2027, 5, 6));
+    expect(e.startMinutes, 19 * 60);
+    expect(e.title, 'VU eingeklemmt');
   });
 }

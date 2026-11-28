@@ -47,6 +47,40 @@ class _DutyPlanPageState extends State<DutyPlanPage> {
     if (id != null) _open(id);
   }
 
+  /// Verschiebt einen Termin per Drag & Drop in einen anderen Monat.
+  /// Wochentag und Woche im Monat bleiben erhalten (siehe [t.moveToMonth]).
+  Future<void> _move(Exercise e, int month) async {
+    final old = e.date;
+    final target = t.moveToMonth(old, _year, month);
+    await repo.exercises.setDate(e.id, target);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text('„${e.title}“ verschoben auf ${t.dateLong(target)}'),
+        action: SnackBarAction(label: 'Rückgängig', onPressed: () => repo.exercises.setDate(e.id, old)),
+      ));
+  }
+
+  Widget _entry(Exercise e, ColorScheme c, {VoidCallback? onTap}) => Material(
+        color: c.surfaceContainerHighest.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(4),
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            decoration: BoxDecoration(border: Border(left: BorderSide(color: categoryColor(e.category), width: 3))),
+            padding: const EdgeInsets.fromLTRB(7, 4, 6, 4),
+            child: Text.rich(
+              TextSpan(children: [
+                TextSpan(text: '${t.two(e.date.day)}.${t.two(e.date.month)}. ', style: const TextStyle(fontWeight: FontWeight.w700)),
+                TextSpan(text: e.title),
+              ]),
+              style: const TextStyle(fontSize: 12.5),
+            ),
+          ),
+        ),
+      );
+
   Future<pw.Document> _pdf(List<Exercise> list) async {
     final f = await PdfFonts.load();
     final org = await repo.settings.get(SettingsRepository.orgName) ?? '';
@@ -105,7 +139,7 @@ class _DutyPlanPageState extends State<DutyPlanPage> {
             children: [
               PageHeader(
                 title: 'Dienstplan $_year',
-                subtitle: '${list.length} Termine · Klick auf einen Termin öffnet die Übung',
+                subtitle: '${list.length} Termine · Klick öffnet die Übung, Ziehen auf einen anderen Monat verschiebt sie',
                 actions: [
                   IconButton(tooltip: 'Vorjahr', onPressed: () => setState(() => _chosenYear = --_year), icon: const Icon(Icons.chevron_left)),
                   IconButton(tooltip: 'Folgejahr', onPressed: () => setState(() => _chosenYear = ++_year), icon: const Icon(Icons.chevron_right)),
@@ -156,44 +190,54 @@ class _DutyPlanPageState extends State<DutyPlanPage> {
                     for (var m = 1; m <= 12; m++)
                       SizedBox(
                         width: w,
-                        child: Card(
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(12, 8, 6, 10),
-                            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                              Row(children: [
-                                Expanded(child: Text(monthNames[m - 1], style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
-                                IconButton(
-                                  tooltip: 'Termin in ${monthNames[m - 1]} anlegen',
-                                  visualDensity: VisualDensity.compact,
-                                  icon: const Icon(Icons.add, size: 18),
-                                  onPressed: () => _new(m),
-                                ),
-                              ]),
-                              for (final e in list.where((e) => e.date.month == m))
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 5, right: 6),
-                                  child: Material(
-                                    color: c.surfaceContainerHighest.withValues(alpha: 0.5),
-                                    borderRadius: BorderRadius.circular(4),
-                                    child: InkWell(
-                                      onTap: () => _open(e.id),
-                                      child: Container(
-                                        decoration: BoxDecoration(border: Border(left: BorderSide(color: categoryColor(e.category), width: 3))),
-                                        padding: const EdgeInsets.fromLTRB(7, 4, 6, 4),
-                                        child: Text.rich(
-                                          TextSpan(children: [
-                                            TextSpan(text: '${t.two(e.date.day)}.${t.two(e.date.month)}. ', style: const TextStyle(fontWeight: FontWeight.w700)),
-                                            TextSpan(text: e.title),
-                                          ]),
-                                          style: const TextStyle(fontSize: 12.5),
+                        child: DragTarget<Exercise>(
+                          key: Key('month-$m'),
+                          onWillAcceptWithDetails: (d) => d.data.date.month != m || d.data.date.year != _year,
+                          onAcceptWithDetails: (d) => _move(d.data, m),
+                          builder: (context, candidates, _) {
+                            final hover = candidates.isNotEmpty;
+                            return Card(
+                              shape: hover ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: c.primary, width: 2)) : null,
+                              color: hover ? c.primaryContainer.withValues(alpha: 0.35) : null,
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(12, 8, 6, 10),
+                                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                                  Row(children: [
+                                    Expanded(child: Text(monthNames[m - 1], style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
+                                    IconButton(
+                                      tooltip: 'Termin in ${monthNames[m - 1]} anlegen',
+                                      visualDensity: VisualDensity.compact,
+                                      icon: const Icon(Icons.add, size: 18),
+                                      onPressed: () => _new(m),
+                                    ),
+                                  ]),
+                                  for (final e in list.where((e) => e.date.month == m))
+                                    Padding(
+                                      padding: const EdgeInsets.only(bottom: 5, right: 6),
+                                      child: Draggable<Exercise>(
+                                        data: e,
+                                        dragAnchorStrategy: pointerDragAnchorStrategy,
+                                        feedback: Material(
+                                          elevation: 6,
+                                          borderRadius: BorderRadius.circular(4),
+                                          child: SizedBox(width: w - 24, child: _entry(e, c)),
+                                        ),
+                                        childWhenDragging: Opacity(opacity: 0.35, child: _entry(e, c)),
+                                        child: MouseRegion(
+                                          cursor: SystemMouseCursors.grab,
+                                          child: Tooltip(
+                                            message: 'Klicken zum Öffnen · auf einen anderen Monat ziehen zum Verschieben',
+                                            waitDuration: const Duration(milliseconds: 800),
+                                            child: _entry(e, c, onTap: () => _open(e.id)),
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                ),
-                              if (!list.any((e) => e.date.month == m)) Text('–', style: TextStyle(color: c.onSurfaceVariant)),
-                            ]),
-                          ),
+                                  if (!list.any((e) => e.date.month == m)) Text(hover ? 'Hierher verschieben' : '–', style: TextStyle(color: c.onSurfaceVariant)),
+                                ]),
+                              ),
+                            );
+                          },
                         ),
                       ),
                   ]);

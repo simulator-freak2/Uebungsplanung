@@ -12,6 +12,7 @@ import 'package:uebungsplaner/data/profile.dart';
 import 'package:uebungsplaner/data/repositories.dart';
 import 'package:uebungsplaner/main.dart';
 import 'package:uebungsplaner/sync/sync_service.dart';
+import 'package:uebungsplaner/util/time.dart' as t;
 
 /// Wartet, bis [finder] etwas findet (Datenbank und Assets arbeiten asynchron).
 Future<void> pumpUntil(WidgetTester tester, Finder finder) async {
@@ -276,6 +277,55 @@ void main() {
     await pumpUntil(tester, find.text('Erkenntnisse aus Nachbesprechungen'));
     await pumpUntil(tester, find.text('Lagemeldung üben'));
     expect(find.text('In Übung übernehmen'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+    final closing = repo.db.close();
+    await tester.pump(const Duration(seconds: 1));
+    await closing;
+  });
+
+  testWidgets('Dienstplan: Termin per Drag & Drop in anderen Monat verschieben', (tester) async {
+    tester.view.physicalSize = const Size(1600, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final repo = Repositories(AppDatabase(NativeDatabase.memory()));
+    final year = DateTime.now().year + 1;
+    late String id;
+    await tester.runAsync(() async {
+      final profile = OrgProfile.fromJson(jsonDecode(File('assets/profile/feuerwehr.json').readAsStringSync()) as Map<String, dynamic>);
+      await profile.applyTo(repo);
+      await repo.settings.set(SettingsRepository.profileId, 'feuerwehr');
+      await repo.settings.set(SettingsRepository.orgName, 'FF Musterstadt');
+      // 2. Dienstag im März
+      id = await repo.exercises.create(ExerciseInput(title: 'Knoten und Stiche', date: t.moveToMonth(DateTime(2027, 3, 9), year, 3), startMinutes: 19 * 60));
+    });
+
+    await tester.pumpWidget(UebungsplanerApp(repo: repo, session: Session(repo)));
+    await pumpUntil(tester, find.text('Dienstplan'));
+    await tester.tap(find.text('Dienstplan').first);
+    await pumpUntil(tester, find.textContaining('Knoten und Stiche', findRichText: true));
+    expect(find.text('Dienstplan $year'), findsOneWidget);
+
+    final gesture = await tester.startGesture(tester.getCenter(find.textContaining('Knoten und Stiche', findRichText: true)));
+    await tester.pump(const Duration(milliseconds: 50));
+    await gesture.moveTo(tester.getCenter(find.byKey(const Key('month-6'))));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text('Hierher verschieben'), findsOneWidget);
+    await gesture.up();
+    await pumpUntil(tester, find.textContaining('verschoben auf'));
+
+    final moved = (await tester.runAsync(() => repo.exercises.detail(id)))!.exercise;
+    expect(moved.date, t.moveToMonth(DateTime(2027, 3, 9), year, 6));
+    expect(moved.date.weekday, DateTime.tuesday);
+
+    // Rückgängig stellt das alte Datum wieder her
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rückgängig'));
+    await settle(tester);
+    final back = (await tester.runAsync(() => repo.exercises.detail(id)))!.exercise;
+    expect(back.date.month, 3);
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));

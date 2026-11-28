@@ -282,6 +282,10 @@ class ExerciseRepository {
             updatedAt: _now(),
           ));
 
+  /// Setzt nur das Datum (z. B. beim Verschieben im Dienstplan).
+  Future<void> setDate(String id, DateTime date) =>
+      _write(id, ExercisesCompanion(date: Value(DateTime(date.year, date.month, date.day))));
+
   Future<void> _write(String id, ExercisesCompanion c) =>
       (db.update(db.exercises)..where((t) => t.id.equals(id))).write(c.copyWith(updatedAt: _now()));
 

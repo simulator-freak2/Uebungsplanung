@@ -65,3 +65,19 @@ const _months = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.',
 String date(DateTime d) => '${two(d.day)}.${two(d.month)}.${d.year}';
 String dateLong(DateTime d) => '${_weekdays[d.weekday - 1]}, ${d.day}. ${_months[d.month - 1]} ${d.year}';
 String monthShort(DateTime d) => _months[d.month - 1];
+
+/// Verschiebt [d] in den Monat [month] des Jahres [year] und behält dabei
+/// Wochentag und Woche im Monat bei: Aus dem 2. Dienstag im März wird der
+/// 2. Dienstag im Mai. Gibt es die Woche im Zielmonat nicht (5. Freitag),
+/// wird der letzte passende Wochentag genommen.
+DateTime moveToMonth(DateTime d, int year, int month) {
+  final nth = (d.day - 1) ~/ 7; // 0 = erste Woche
+  final first = DateTime(year, month, 1);
+  final firstMatch = 1 + (d.weekday - first.weekday + 7) % 7;
+  final lastDay = DateTime(year, month + 1, 0).day;
+  var day = firstMatch + nth * 7;
+  while (day > lastDay) {
+    day -= 7;
+  }
+  return DateTime(year, month, day);
+}
