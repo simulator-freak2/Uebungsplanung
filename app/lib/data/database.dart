@@ -427,7 +427,39 @@ class AppDatabase extends _$AppDatabase {
             await migrateLegacyCategories(this);
           }
         },
+        beforeOpen: (details) async {
+          if (!details.wasCreated) await repairSchema();
+        },
       );
+
+  /// Ergänzt fehlende Tabellen und Spalten (z. B. nach einem abgebrochenen
+  /// Update oder wenn zwischendurch ein Zwischenstand der App lief).
+  /// Vorhandene Daten bleiben unverändert. Gibt die reparierten Namen zurück.
+  Future<List<String>> repairSchema() async {
+    final repaired = <String>[];
+    final m = createMigrator();
+    final existing = {
+      for (final r in await customSelect("SELECT name FROM sqlite_master WHERE type = 'table'").get()) r.read<String>('name'),
+    };
+    for (final t in allTables) {
+      if (!existing.contains(t.actualTableName)) {
+        await m.createTable(t);
+        repaired.add(t.actualTableName);
+        continue;
+      }
+      final cols = {for (final r in await customSelect('PRAGMA table_info("${t.actualTableName}")').get()) r.read<String>('name')};
+      for (final c in t.$columns) {
+        if (!cols.contains(c.name)) {
+          await m.addColumn(t, c);
+          repaired.add('${t.actualTableName}.${c.name}');
+        }
+      }
+    }
+    if (repaired.contains(dutyCategories.actualTableName) || repaired.contains('exercises.category_id')) {
+      await migrateLegacyCategories(this);
+    }
+    return repaired;
+  }
 
   static DateTime now() => DateTime.now().toUtc();
 }
