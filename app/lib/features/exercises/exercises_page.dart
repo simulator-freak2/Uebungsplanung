@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/database.dart';
+import '../../data/duty_catalog.dart';
 import '../../data/exercise_repository.dart';
 import '../../data/profile.dart';
 import '../../data/repositories.dart';
@@ -29,6 +30,7 @@ class _ExercisesPageState extends State<ExercisesPage> {
   late final repo = AppScope.of(context);
   late final _list = repo.exercises.watchAll();
   late final _approval = repo.settings.watchBool(SettingsRepository.approvalRequired, fallback: true);
+  late final _catalog = repo.duty.watchCatalog();
   bool _showPast = false;
 
   void _open(String id) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ExerciseDetailPage(exerciseId: id)));
@@ -103,12 +105,19 @@ class _ExercisesPageState extends State<ExercisesPage> {
                           icon: Icons.description_outlined,
                           text: _showPast ? 'Keine vergangenen Übungen.' : 'Noch keine anstehenden Übungen.\nLegt eine neue Übung an.',
                         )
-                      : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(24, 0, 24, 96),
-                          itemCount: list.length,
-                          separatorBuilder: (_, _) => const Divider(height: 1),
-                          itemBuilder: (context, i) =>
-                              ExerciseTile(exercise: list[i], approvalRequired: approval, onTap: () => _open(list[i].id)),
+                      : StreamBuilder<DutyCatalog>(
+                          stream: _catalog,
+                          builder: (context, cat) => ListView.separated(
+                            padding: const EdgeInsets.fromLTRB(24, 0, 24, 96),
+                            itemCount: list.length,
+                            separatorBuilder: (_, _) => const Divider(height: 1),
+                            itemBuilder: (context, i) => ExerciseTile(
+                              exercise: list[i],
+                              approvalRequired: approval,
+                              catalog: cat.data,
+                              onTap: () => _open(list[i].id),
+                            ),
+                          ),
                         ),
                 ),
               ],
@@ -121,20 +130,25 @@ class _ExercisesPageState extends State<ExercisesPage> {
 }
 
 class ExerciseTile extends StatelessWidget {
-  const ExerciseTile({super.key, required this.exercise, required this.approvalRequired, required this.onTap});
+  const ExerciseTile({super.key, required this.exercise, required this.approvalRequired, required this.onTap, this.catalog});
   final Exercise exercise;
   final bool approvalRequired;
   final VoidCallback onTap;
+
+  /// Wenn gesetzt, erscheinen Kategorie und Dienstart.
+  final DutyCatalog? catalog;
 
   @override
   Widget build(BuildContext context) {
     final e = exercise;
     final c = Theme.of(context).colorScheme;
+    final (cat, type) = catalog?.resolve(e) ?? (null, null);
     return ListTile(
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      leading: SizedBox(
+      leading: Container(
         width: 52,
+        decoration: cat == null ? null : BoxDecoration(border: Border(left: BorderSide(color: Color(cat.color), width: 3))),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -146,6 +160,7 @@ class ExerciseTile extends StatelessWidget {
       title: Text(e.title, style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: Text(
         [
+          if (cat != null) type == null ? cat.name : '${cat.name} · ${type.name}',
           '${t.clock(e.startMinutes)}${e.endMinutes == null ? '' : '–${t.clock(e.endMinutes!)}'} Uhr',
           if (e.unit != null) e.unit!,
           if (e.location != null) e.location!,
@@ -200,7 +215,9 @@ class _ExerciseDialogState extends State<_ExerciseDialog> {
   late final _start = TextEditingController(text: t.clock(e?.startMinutes ?? 19 * 60));
   late final _end = TextEditingController(text: e?.endMinutes == null ? (e == null ? '21:30' : '') : t.clock(e!.endMinutes!));
   late DateTime _date = e?.date ?? widget.date ?? _nextWeekday(DateTime.now());
-  late String _category = e?.category ?? 'praxis';
+  String? _catId, _typeId;
+  bool _catInit = false;
+  late final _catalog = AppScope.of(context).duty.watchCatalog();
   bool get _template => e?.isTemplate ?? widget.asTemplate;
   late String? _keywordId = e?.keywordId;
   late final _keywords = AppScope.of(context).keywords.watchAll();
@@ -223,7 +240,8 @@ class _ExerciseDialogState extends State<_ExerciseDialog> {
       unit: _unit.text,
       topic: _topic.text,
       keywordId: _keywordId,
-      category: _category,
+      categoryId: _catId,
+      dutyTypeId: _typeId,
       isTemplate: _template,
     );
     String id;
@@ -301,11 +319,70 @@ class _ExerciseDialogState extends State<_ExerciseDialog> {
                 ],
               ),
               const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                initialValue: _category,
-                decoration: const InputDecoration(labelText: 'Kategorie im Dienstplan'),
-                items: [for (final c in exerciseCategories.entries) DropdownMenuItem(value: c.key, child: Text(c.value))],
-                onChanged: (v) => setState(() => _category = v!),
+              StreamView<DutyCatalog>(
+                stream: _catalog,
+                builder: (context, cat) {
+                  if (!_catInit) {
+                    _catInit = true;
+                    if (e != null) {
+                      final (c, t) = cat.resolve(e!);
+                      _catId = c?.id;
+                      _typeId = t?.id;
+                    } else {
+                      _catId = cat.categories.firstOrNull?.id;
+                      _typeId = cat.categories.firstOrNull?.types.firstOrNull?.id;
+                    }
+                  }
+                  if (cat.isEmpty) {
+                    return const InputDecorator(
+                      decoration: InputDecoration(labelText: 'Kategorie im Dienstplan'),
+                      child: Text('Noch keine Kategorien. Sie werden unter Einstellungen → Kategorien und Dienstarten angelegt.'),
+                    );
+                  }
+                  final types = cat.category(_catId)?.types ?? const <DutyType>[];
+                  return Row(
+                    children: [
+                      Expanded(
+                        child: DropdownButtonFormField<String?>(
+                          key: const Key('exercise-category'),
+                          initialValue: cat.category(_catId)?.id,
+                          isExpanded: true,
+                          decoration: const InputDecoration(labelText: 'Kategorie im Dienstplan'),
+                          items: [
+                            if (cat.category(_catId) == null) const DropdownMenuItem(value: null, child: Text('– keine –')),
+                            for (final c in cat.categories)
+                              DropdownMenuItem(
+                                value: c.id,
+                                child: Row(children: [
+                                  Container(width: 12, height: 12, decoration: BoxDecoration(color: Color(c.color), borderRadius: BorderRadius.circular(3))),
+                                  const SizedBox(width: 8),
+                                  Flexible(child: Text(c.name, overflow: TextOverflow.ellipsis)),
+                                ]),
+                              ),
+                          ],
+                          onChanged: (v) => setState(() {
+                            _catId = v;
+                            _typeId = cat.category(v)?.types.firstOrNull?.id;
+                          }),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: DropdownButtonFormField<String?>(
+                          key: ValueKey('exercise-type-$_catId'),
+                          initialValue: types.any((t) => t.id == _typeId) ? _typeId : null,
+                          isExpanded: true,
+                          decoration: const InputDecoration(labelText: 'Dienstart'),
+                          items: [
+                            if (!types.any((t) => t.id == _typeId)) const DropdownMenuItem(value: null, child: Text('– keine –')),
+                            for (final t in types) DropdownMenuItem(value: t.id, child: Text(t.name, overflow: TextOverflow.ellipsis)),
+                          ],
+                          onChanged: (v) => setState(() => _typeId = v),
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: 12),
               TextField(

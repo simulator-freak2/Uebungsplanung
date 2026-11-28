@@ -283,4 +283,104 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await closing;
   });
+
+  testWidgets('Dienstplan: Kategorien, Anzeige, Monatsansicht mit Drag & Drop, Export, Einstellungen', (tester) async {
+    tester.view.physicalSize = const Size(1600, 2200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final repo = Repositories(AppDatabase(NativeDatabase.memory()));
+    final year = DateTime.now().year + 1;
+    late String id;
+    await tester.runAsync(() async {
+      final profile = OrgProfile.fromJson(jsonDecode(File('assets/profile/feuerwehr.json').readAsStringSync()) as Map<String, dynamic>);
+      await profile.applyTo(repo);
+      await repo.settings.set(SettingsRepository.profileId, 'feuerwehr');
+      await repo.settings.set(SettingsRepository.orgName, 'FF Musterstadt');
+      id = await repo.exercises.create(ExerciseInput(
+          title: 'Gerätekunde HLF', topic: 'Beladung', date: DateTime(year, 3, 9), startMinutes: 19 * 60, categoryId: 'uebungsdienst', dutyTypeId: 'uebungsdienst-praxis'));
+      await repo.exercises.create(ExerciseInput(title: 'Knoten und Stiche', date: DateTime(year, 3, 12), startMinutes: 18 * 60, categoryId: 'jugend', dutyTypeId: 'jugend-theorie'));
+    });
+
+    await tester.pumpWidget(UebungsplanerApp(repo: repo, session: Session(repo)));
+    await pumpUntil(tester, find.text('Dienstplan'));
+    await tester.tap(find.text('Dienstplan'));
+    await pumpUntil(tester, find.text('Gerätekunde HLF'));
+    expect(find.text('Dienstplan $year'), findsOneWidget);
+    expect(find.text('Knoten und Stiche'), findsOneWidget);
+
+    // Anzeige: Thema, Titel – Thema; Kürzel ohne Thema kursiv mit Titel
+    await tester.tap(find.text('Thema').first);
+    await settle(tester);
+    expect(find.text('Beladung'), findsOneWidget);
+    expect(find.text('Knoten und Stiche'), findsOneWidget, reason: 'ohne Thema: Titel');
+    await tester.tap(find.text('Titel – Thema'));
+    await settle(tester);
+    expect(find.text('Gerätekunde HLF – Beladung'), findsOneWidget);
+    expect(await tester.runAsync(() => repo.settings.get('dienstplan_anzeige')), 'kombi', reason: 'pro Gerät gemerkt');
+
+    // Filter nach Kategorie
+    await tester.tap(find.byKey(const Key('plan-cat-jugend')));
+    await settle(tester);
+    expect(find.text('Knoten und Stiche'), findsNothing);
+    await tester.tap(find.byKey(const Key('plan-cat-jugend')));
+    await settle(tester);
+    expect(find.text('Knoten und Stiche'), findsOneWidget);
+
+    // Monatsansicht: Termin auf den 17. ziehen
+    await tester.tap(find.text('Monat'));
+    await settle(tester);
+    expect(find.text('März $year'), findsOneWidget);
+    final gesture = await tester.startGesture(tester.getCenter(find.text('Gerätekunde HLF – Beladung')));
+    await tester.pump(const Duration(milliseconds: 50));
+    await gesture.moveBy(const Offset(20, 20));
+    await tester.pump();
+    await gesture.moveTo(tester.getCenter(find.byKey(const Key('day-17'))));
+    await tester.pump();
+    await gesture.up();
+    await settle(tester);
+    await pumpUntil(tester, find.textContaining('verschoben auf'));
+    final moved = (await tester.runAsync(() => repo.exercises.detail(id)))!.exercise;
+    expect(moved.date, DateTime(year, 3, 17));
+    expect(moved.startMinutes, 19 * 60);
+
+    // Rückgängig
+    await tester.tap(find.text('Rückgängig'));
+    await settle(tester);
+    expect((await tester.runAsync(() => repo.exercises.detail(id)))!.exercise.date, DateTime(year, 3, 9));
+
+    // Export-Dialog
+    await tester.tap(find.byKey(const Key('duty-export')));
+    await pumpUntil(tester, find.text('Dienstplan $year exportieren'));
+    expect(find.text('2 Termine'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('export-cat-jugend')));
+    await tester.pump();
+    expect(find.text('1 Termine'), findsOneWidget);
+    await tester.tap(find.text('iCal'));
+    await tester.pump();
+    expect(find.text('iCal speichern'), findsOneWidget);
+    await tester.tap(find.text('Abbrechen'));
+    await settle(tester);
+
+    // Einstellungen → Kategorien und Dienstarten
+    await tester.tap(find.text('Einstellungen'));
+    await pumpUntil(tester, find.byKey(const Key('settings-categories')));
+    await tester.ensureVisible(find.byKey(const Key('settings-categories')));
+    await tester.tap(find.byKey(const Key('settings-categories')));
+    await pumpUntil(tester, find.text('Jugendfeuerwehr'));
+    expect(find.text('Sonderdienst / Gemeinsame Übung'), findsOneWidget);
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('category-add')));
+    await pumpUntil(tester, find.text('Neue Kategorie'));
+    await tester.enterText(find.byType(TextField).last, 'Atemschutz');
+    await tester.tap(find.text('Anlegen'));
+    await pumpUntil(tester, find.text('Atemschutz'));
+    expect((await tester.runAsync(() => repo.duty.catalog()))!.categories.last.name, 'Atemschutz');
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+    final closing = repo.db.close();
+    await tester.pump(const Duration(seconds: 1));
+    await closing;
+  });
 }

@@ -58,7 +58,11 @@ Jede Übung besteht aus den folgenden Teilen. Alle sind einzeln und als gemeinsa
 Erkenntnisse aus Nachbesprechungen erscheinen in der Übersicht und lassen sich in neue Übungen übernehmen.
 
 ### 3.2 Jahresdienstplan
-Jahres- und Monatsansicht mit Kategorien. Ausgabe als PDF-Aushang, optional als iCal-Datei.
+Jahres- und Monatsansicht. Termine lassen sich per Drag & Drop verschieben.
+
+- **Kategorien** (z. B. Übungsdienst, Jugendfeuerwehr) legt jede Organisation selbst fest, mit Farbe. Jede Kategorie hat eigene **Dienstarten** (z. B. Praxis, Theorie, Sonderdienst / Gemeinsame Übung) mit Kürzel. Das Organisationsprofil bringt eine Vorgabe mit. Ändern dürfen Administrator und TL / Wehrführer.
+- **Anzeige** im Dienstplan und im Export: Titel, Thema oder Titel – Thema.
+- **Export** als PDF-Aushang, Druck oder iCal-Datei, gefiltert nach Kategorie und Dienstart.
 
 ### 3.3 Vorlagen
 Jede Übung lässt sich als Vorlage speichern und als Datei exportieren und importieren.
@@ -146,6 +150,7 @@ Vorlage = Übung ohne Datum           Benutzer ── Rolle(Admin | Planer)
 | 6 | ✅ Lageskizze: Karte online/offline (MBTiles), taktische Zeichen, Bild in der Übungsmappe |
 | 7 | ✅ Materialkompass-Anbindung (gegen Nachbildung der Schnittstelle getestet), Reservierung mit Genehmigung |
 | 8 | ✅ Builds Windows/macOS/Linux/Android, Server für Linux (x64/ARM), Windows und Docker, Anleitungen |
+| 9 | ✅ Kategorien und Dienstarten frei einstellbar, Monatsansicht mit Drag & Drop, Export je Kategorie (PDF, Druck, iCal), Anzeige Titel/Thema |
 
 ## 8. Entscheidungen Runde 3
 

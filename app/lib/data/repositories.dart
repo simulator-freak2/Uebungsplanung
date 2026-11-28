@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import 'database.dart';
 import 'documents_repository.dart';
+import 'duty_catalog.dart';
 import 'exercise_repository.dart';
 
 /// Zugriff auf alle Stammdaten. Gelöschte Datensätze werden nur markiert
@@ -14,7 +15,8 @@ class Repositories {
         vehicles = VehicleRepository(db),
         keywords = KeywordRepository(db),
         exercises = ExerciseRepository(db),
-        documents = DocumentsRepository(db);
+        documents = DocumentsRepository(db),
+        duty = DutyRepository(db);
 
   final AppDatabase db;
   final SettingsRepository settings;
@@ -24,6 +26,7 @@ class Repositories {
   final KeywordRepository keywords;
   final ExerciseRepository exercises;
   final DocumentsRepository documents;
+  final DutyRepository duty;
 }
 
 String _norm(String s) => s.trim().toLowerCase();

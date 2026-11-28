@@ -136,5 +136,85 @@
     "Erste-Hilfe-Ausstattung und Notrufmöglichkeit vor Ort",
     "Abbruchsignal festgelegt und bekannt gegeben",
     "Echte Einsätze: Einsatzbereitschaft während der Übung geklärt"
+  ],
+  "dienstkategorien": [
+    {
+      "id": "uebungsdienst",
+      "name": "Übungsdienst",
+      "farbe": "#C8102E",
+      "dienstarten": [
+        {
+          "id": "praxis",
+          "name": "Praxis",
+          "kuerzel": "P"
+        },
+        {
+          "id": "theorie",
+          "name": "Theorie",
+          "kuerzel": "T"
+        },
+        {
+          "id": "sonderdienst",
+          "name": "Sonderdienst / Gemeinsame Übung",
+          "kuerzel": "S"
+        }
+      ]
+    },
+    {
+      "id": "wachdienst",
+      "name": "Wachdienst",
+      "farbe": "#E0A800",
+      "dienstarten": [
+        {
+          "id": "wachdienst",
+          "name": "Wachdienst",
+          "kuerzel": "W"
+        },
+        {
+          "id": "einweisung",
+          "name": "Einweisung",
+          "kuerzel": "E"
+        }
+      ]
+    },
+    {
+      "id": "schwimmtraining",
+      "name": "Schwimmtraining",
+      "farbe": "#2E9E8F",
+      "dienstarten": [
+        {
+          "id": "training",
+          "name": "Training",
+          "kuerzel": "T"
+        },
+        {
+          "id": "pruefung",
+          "name": "Prüfung",
+          "kuerzel": "P"
+        }
+      ]
+    },
+    {
+      "id": "jugend",
+      "name": "Wasserwacht-Jugend",
+      "farbe": "#2E7DB5",
+      "dienstarten": [
+        {
+          "id": "praxis",
+          "name": "Praxis",
+          "kuerzel": "P"
+        },
+        {
+          "id": "theorie",
+          "name": "Theorie",
+          "kuerzel": "T"
+        },
+        {
+          "id": "sonderdienst",
+          "name": "Freizeit",
+          "kuerzel": "F"
+        }
+      ]
+    }
   ]
 }

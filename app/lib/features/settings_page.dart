@@ -11,6 +11,7 @@ import '../map/map_settings.dart';
 import '../materialkompass/mk_ui.dart';
 import '../sync/sync_ui.dart';
 import '../ui/widgets.dart';
+import 'duty_categories_page.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -88,6 +89,19 @@ class _SettingsPageState extends State<SettingsPage> {
                       child: const Text('Einspielen'),
                     ),
                   ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              SectionCard(
+                title: 'Dienstplan',
+                child: ListTile(
+                  key: const Key('settings-categories'),
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Kategorien und Dienstarten'),
+                  subtitle: const Text('z. B. Übungsdienst mit Praxis, Theorie und Sonderdienst / Gemeinsame Übung. '
+                      'Ändern dürfen Administrator und TL / Wehrführer.'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DutyCategoriesPage())),
                 ),
               ),
               const SizedBox(height: 16),

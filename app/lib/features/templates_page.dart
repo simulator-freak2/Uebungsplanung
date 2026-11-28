@@ -5,7 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
-import '../data/exercise_repository.dart';
+import '../data/duty_catalog.dart';
 import '../data/template_io.dart';
 import '../ui/widgets.dart';
 import 'exercises/exercise_actions.dart';
@@ -31,14 +31,16 @@ class TemplatesPage extends StatefulWidget {
 class _TemplatesPageState extends State<TemplatesPage> {
   late final repo = AppScope.of(context);
   late final _templates = repo.exercises.watchTemplates();
+  late final _catalog = repo.duty.watchCatalog();
 
   void _open(String id) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ExerciseDetailPage(exerciseId: id)));
 
   Future<void> _import() async {
+    final canCreate = AppScope.sessionOf(context).canApprove;
     final file = await FilePicker.pickFile(dialogTitle: 'Vorlage importieren', type: FileType.custom, allowedExtensions: const ['json']);
     if (file == null) return;
     try {
-      final result = await importTemplate(repo, utf8.decode(await file.readAsBytes()));
+      final result = await importTemplate(repo, utf8.decode(await file.readAsBytes()), createCategories: canCreate);
       if (!mounted) return;
       showMessage(
         context,
@@ -73,7 +75,9 @@ class _TemplatesPageState extends State<TemplatesPage> {
         icon: const Icon(Icons.add),
         label: const Text('Neue Vorlage'),
       ),
-      body: StreamView<List<Exercise>>(
+      body: StreamBuilder<DutyCatalog>(
+        stream: _catalog,
+        builder: (context, catSnap) => StreamView<List<Exercise>>(
         stream: _templates,
         builder: (context, list) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -103,7 +107,11 @@ class _TemplatesPageState extends State<TemplatesPage> {
                                   child: Padding(
                                     padding: const EdgeInsets.all(16),
                                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                      Text((exerciseCategories[e.category] ?? e.category).toUpperCase(),
+                                      Text(
+                                          [
+                                            ?catSnap.data?.resolve(e).$1?.name,
+                                            ?catSnap.data?.resolve(e).$2?.name,
+                                          ].join(' · ').toUpperCase(),
                                           style: TextStyle(fontSize: 11, letterSpacing: 0.8, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurfaceVariant)),
                                       const SizedBox(height: 4),
                                       Text(e.title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
@@ -133,6 +141,7 @@ class _TemplatesPageState extends State<TemplatesPage> {
                     ),
             ),
           ],
+        ),
         ),
       ),
     );

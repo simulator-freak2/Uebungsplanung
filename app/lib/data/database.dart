@@ -3,6 +3,8 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
+import 'duty_catalog.dart';
+
 part 'database.g.dart';
 
 const _uuid = Uuid();
@@ -135,7 +137,9 @@ class Exercises extends Table with SyncColumns {
   TextColumn get alarmVehicles => text().nullable()();
 
   // ab Schema-Version 3
-  /// `praxis`, `theorie`, `sonderdienst`, `jugend`
+  /// Alte, feste Kategorie (`praxis`, `theorie`, `sonderdienst`, `jugend`).
+  /// Seit Version 6 nur noch für die Übernahme alter Daten und als Ersatz,
+  /// wenn [categoryId] fehlt (siehe `DutyCatalog.resolve`).
   TextColumn get category => text().withDefault(const Constant('praxis'))();
 
   /// Vorlage statt echter Übung (Datum ist dann ohne Bedeutung).
@@ -157,6 +161,33 @@ class Exercises extends Table with SyncColumns {
 
   /// Bild der Lageskizze für die Übungsmappe (PNG, Base64).
   TextColumn get sketchPng => text().nullable()();
+
+  // ab Schema-Version 6: frei einstellbare Kategorien
+  TextColumn get categoryId => text().nullable()();
+  TextColumn get dutyTypeId => text().nullable()();
+}
+
+// ---------------------------------------------------------------------------
+// Kategorien und Dienstarten des Dienstplans (ab Schema-Version 6)
+// ---------------------------------------------------------------------------
+
+/// Kategorie im Dienstplan, z. B. „Übungsdienst“ oder „Jugendfeuerwehr“.
+class DutyCategories extends Table with SyncColumns {
+  TextColumn get name => text()();
+
+  /// Farbe als ARGB-Wert.
+  IntColumn get color => integer().withDefault(const Constant(0xFFC8102E))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+}
+
+/// Dienstart innerhalb einer Kategorie, z. B. „Praxis“ oder „Theorie“.
+class DutyTypes extends Table with SyncColumns {
+  TextColumn get categoryId => text()();
+  TextColumn get name => text()();
+
+  /// Kurzzeichen am Termin im Dienstplan (1–3 Zeichen).
+  TextColumn get short => text().withDefault(const Constant(''))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
 }
 
 /// Ablaufphase; Zeit als Minuten relativ zum Übungsbeginn.
@@ -329,6 +360,8 @@ class Lessons extends Table with SyncColumns {
   ObservationTemplates,
   Lessons,
   MkMaterials,
+  DutyCategories,
+  DutyTypes,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
@@ -342,7 +375,7 @@ class AppDatabase extends _$AppDatabase {
       ));
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -383,6 +416,15 @@ class AppDatabase extends _$AppDatabase {
             for (final c in <GeneratedColumn<Object>>[exercises.mapLat, exercises.mapLon, exercises.mapZoom, exercises.sketch, exercises.sketchPng]) {
               await m.addColumn(exercises, c);
             }
+          }
+          if (from < 6) {
+            await m.createTable(dutyCategories);
+            await m.createTable(dutyTypes);
+            if (from >= 2) {
+              await m.addColumn(exercises, exercises.categoryId);
+              await m.addColumn(exercises, exercises.dutyTypeId);
+            }
+            await migrateLegacyCategories(this);
           }
         },
       );
