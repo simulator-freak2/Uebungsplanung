@@ -12,9 +12,13 @@ einem eigenen Server abgleichen.
 | `app/` | die Flutter-App |
 | `server/` | der Übungsplaner-Server (Dart) |
 
-## Stand: Version 2.0
+## Stand: Version 2.1
 
-Neu gegenüber 1.0: **Server** mit Benutzerrollen und Abgleich mehrerer Geräte ([`docs/SERVER.md`](docs/SERVER.md)),
+Neu in 2.1: **Dienstplan** mit frei einstellbaren **Kategorien und Dienstarten** (Vorgaben je Organisationsprofil),
+**Monatsansicht** mit Verschieben per **Drag & Drop**, Anzeige **Titel / Thema / Titel – Thema**,
+**Export je Kategorie und Dienstart** als PDF-Aushang, Ausdruck oder **iCal-Datei**.
+
+Neu in 2.0: **Server** mit Benutzerrollen und Abgleich mehrerer Geräte ([`docs/SERVER.md`](docs/SERVER.md)),
 **Tablet-App** (Android, nur ansehen), **Lageskizze** mit Karte (online/offline) und taktischen Zeichen,
 **Materialkompass**-Anbindung mit Fahrzeugreservierung.
 
@@ -32,7 +36,7 @@ Neu gegenüber 1.0: **Server** mit Benutzerrollen und Abgleich mehrerer Geräte 
   **eine Alarmmeldung je Alarmierungszeitpunkt**, Funkplan, Rollenkarten mit Eskalationsstufen,
   Material, Beobachtungsbogen, Nachbesprechung
 - **Übungsmappe** als PDF oder Ausdruck (Teile wählbar), Beobachter-Ansicht
-- **Dienstplan** mit frei einstellbaren Kategorien und Dienstarten, Monatsansicht mit Drag & Drop, Export als PDF-Aushang oder iCal, **Vorlagen** (auch als Datei austauschbar)
+- **Dienstplan** mit Kategorien und PDF-Aushang, **Vorlagen** (auch als Datei austauschbar)
 - Erkenntnisse aus Nachbesprechungen fließen über die Übersicht in neue Übungen
 - Beispieldaten zum Ausprobieren, Datensicherung
 
