@@ -38,7 +38,7 @@ Ein Update ersetzt nur das Programm, die Daten bleiben erhalten.
 | Reiter | Was ihr dort macht |
 |---|---|
 | Übungsplan | Eckdaten, Lernziele, Lage, Ablauf, Sicherheits-Checkliste |
-| Besetzung | Fahrzeuge einplanen, Besetzungsmuster wählen, Personen per **Drag & Drop** auf Funktionen ziehen (oder Person antippen → Funktion antippen). Gelb = Qualifikation fehlt. Eine Person darf mehrere Funktionen haben. |
+| Besetzung | Fahrzeuge einplanen, Besetzungsmuster wählen, Personen per **Drag & Drop** auf Funktionen ziehen (oder Person antippen → Funktion antippen). Gelb = Qualifikation fehlt. Bei Übungen der Kategorie *Jugend* werden nur Bootsführer und Fahrer (Kraftfahrer, Fahrer, Maschinist) geprüft. Eine Person darf mehrere Funktionen haben. |
 | Alarmierungsplan | Wer wird wann alarmiert/abgerufen, rückt aus, ist vor Ort. Zeiten als Uhrzeit (`19:15`) oder ab Beginn (`+15`). |
 | Alarmmeldung | Ausdruck im Aufbau der Divera-Meldung. **Je Alarmierungszeitpunkt eine eigene Meldung** (Erstalarm, Nachalarmierung …). Die Auslösung in Divera macht der TL. |
 | Funkplan | Rufnamen, Funknetz (BOS digital/analog, DLRG-Betriebsfunk), Gruppe/Kanal, Aufgabe |

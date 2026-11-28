@@ -13,6 +13,21 @@ const exerciseCategories = {
   'jugend': 'Jugend',
 };
 
+/// Funktionen, deren Qualifikation auch bei Jugendveranstaltungen nötig ist:
+/// wer ein Fahrzeug fährt oder ein Boot führt (Kraftfahrer, Fahrer,
+/// Maschinist, Bootsführer). Erkannt am Namen der Funktion oder der
+/// geforderten Qualifikation.
+final _driverPattern = RegExp(r'bootsführer|kraftfahrer|maschinist|\bfahrer\b', caseSensitive: false);
+
+bool isDriverOrBoatFunction(String functionName, [String? qualificationName]) =>
+    _driverPattern.hasMatch(functionName) || (qualificationName != null && _driverPattern.hasMatch(qualificationName));
+
+/// Ob die geforderte Qualifikation einer Funktion bei einer Übung der
+/// Kategorie [category] geprüft wird. Bei Jugendveranstaltungen greifen die
+/// Anforderungen nur für Bootsführer und Kraftfahrer.
+bool qualificationApplies(String category, String functionName, [String? qualificationName]) =>
+    category != 'jugend' || isDriverOrBoatFunction(functionName, qualificationName);
+
 abstract final class ExerciseStatus {
   static const draft = 'entwurf';
   static const submitted = 'zur_freigabe';

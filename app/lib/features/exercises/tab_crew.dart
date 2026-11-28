@@ -191,6 +191,20 @@ class _CrewTabState extends State<CrewTab> {
               ),
             ),
           ),
+        if (d.exercise.category == 'jugend')
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Material(
+              color: Theme.of(context).colorScheme.secondaryContainer,
+              borderRadius: BorderRadius.circular(10),
+              child: const ListTile(
+                key: Key('crew-youth-hint'),
+                dense: true,
+                leading: Icon(Icons.info_outline),
+                title: Text('Jugendveranstaltung: Qualifikationen werden nur für Bootsführer und Kraftfahrer geprüft.'),
+              ),
+            ),
+          ),
         if (vehicles[null] != null) _VehicleCard(state: this, detail: vehicles[null]!, ctx: ctx, lead: true),
         for (final ev in d.vehicles)
           if (vehicles[ev.vehicleId] != null) _VehicleCard(state: this, detail: vehicles[ev.vehicleId]!, ctx: ctx, exerciseVehicle: ev),
@@ -367,7 +381,10 @@ class _Seat extends StatelessWidget {
     final f = function;
     final personId = ctx.personOn(f.id);
     final person = personId == null ? null : ctx.persons[personId];
-    final need = f.requiredQualificationId;
+    final category = state.d.exercise.category;
+    final rawNeed = f.requiredQualificationId;
+    // Bei Jugendveranstaltungen gelten nur Fahrer- und Bootsführer-Anforderungen.
+    final need = rawNeed != null && qualificationApplies(category, f.name, ctx.qualNames[rawNeed]) ? rawNeed : null;
     final missing = person != null && need != null && !person.qualificationIds.contains(need);
     final picked = state._picked;
 
