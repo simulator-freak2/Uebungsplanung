@@ -286,6 +286,25 @@ class AlarmPlanEntries extends Table with SyncColumns {
   IntColumn get arriveOffset => integer().nullable()();
   TextColumn get note => text().nullable()();
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+
+  // ab Schema-Version 6: eigene Ziele und Slippen
+  /// Ziel bzw. Einsatzort dieser Einheit (leer = Übungsort).
+  TextColumn get destination => text().nullable()();
+
+  /// Aufgabe der Einheit am Ziel.
+  TextColumn get task => text().nullable()();
+
+  /// Nur bei Booten: Eintrag des Zugfahrzeugs, das das Boot auf dem Anhänger
+  /// zur Slipstelle bringt. Bis zum Slippen fährt das Boot mit diesem
+  /// Fahrzeug (gleiche Alarmierung, gleiches Ausrücken). [departOffset] ist
+  /// dann der Zeitpunkt, an dem das Boot im Wasser ist und ablegt.
+  TextColumn get towedById => text().nullable()();
+
+  /// Slipstelle, an der das Boot zu Wasser gelassen wird.
+  TextColumn get slipLocation => text().nullable()();
+
+  /// Ankunft des Zugfahrzeugs an der Slipstelle (Beginn des Slippens).
+  IntColumn get slipOffset => integer().nullable()();
 }
 
 // ---------------------------------------------------------------------------
@@ -405,10 +424,11 @@ class AppDatabase extends _$AppDatabase {
       ));
 
   @override
-  // 6: Kategorien des Dienstplans; 7/8: Führungsfunktionen je Übung.
+  // 6: Kategorien des Dienstplans; 7/8: Führungsfunktionen je Übung;
+  // 9: Slippen im Alarmierungsplan, mehrere Funkrufnamen je Fahrzeug.
   // Vorabversionen haben 6 und 7 unterschiedlich belegt, deshalb prüfen die
   // Schritte ab 6, was tatsächlich vorhanden ist.
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -443,6 +463,19 @@ class AppDatabase extends _$AppDatabase {
           if (from >= 2 && from < 5) {
             for (final c in <GeneratedColumn<Object>>[exerciseVehicles.reservationId, exerciseVehicles.reservationStatus, exerciseVehicles.reservationNote]) {
               await m.addColumn(exerciseVehicles, c);
+            }
+          }
+          if (from >= 2 && from < 9) {
+            // Version 9: neue Spalten (nur ergänzen, was noch fehlt).
+            final added = <(TableInfo<Table, Object?>, GeneratedColumn<Object>)>[
+              (alarmPlanEntries, alarmPlanEntries.destination),
+              (alarmPlanEntries, alarmPlanEntries.task),
+              (alarmPlanEntries, alarmPlanEntries.towedById),
+              (alarmPlanEntries, alarmPlanEntries.slipLocation),
+              (alarmPlanEntries, alarmPlanEntries.slipOffset),
+            ];
+            for (final (t, c) in added) {
+              if (!await _hasColumn(t.actualTableName, c.name)) await m.addColumn(t, c);
             }
           }
           if (from >= 2 && from < 4) {

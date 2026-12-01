@@ -20,9 +20,11 @@ Neu in 2.1: **Dienstplan** mit frei einstellbaren **Kategorien und Dienstarten**
 
 Neu in 2.0: **Server** mit Benutzerrollen und Abgleich mehrerer Geräte ([`docs/SERVER.md`](docs/SERVER.md)),
 **Tablet-App** (Android, nur ansehen), **Lageskizze** mit Karte (online/offline) und taktischen Zeichen,
-**Materialkompass**-Anbindung mit Fahrzeugreservierung.
+**Materialkompass**-Anbindung mit Fahrzeugreservierung, **Slippen** im Alarmierungsplan (Boot fährt auf dem Anhänger
+mit einem Fahrzeug zur Slipstelle, danach getrennte Ziele, Aufgaben und Ankunftszeiten).
 
 ![Lageskizze](docs/screenshots/v2-lageskizze.png)
+![Slippen](docs/screenshots/v2-slippen.png)
 
 ### Funktionen aus Version 1.0
 
