@@ -35,7 +35,7 @@ mit einem Fahrzeug zur Slipstelle, danach getrennte Ziele, Aufgaben und Ankunfts
 - **Übungen** mit Übungsplan, Sicherheits-Checkliste, Freigabe durch TL/Wehrführer,
   Fahrzeugbesetzung per Drag & Drop, frei anlegbare Führungs- und Sonderfunktionen sowie Übungsdurchführung (Übungsleitung, Beobachter, Mimen …) je Übung, **Organigramm**
   (Funkrufname, Funktion, Fahrzeug – aus Besetzung und Funkplan), Alarmierungsplan (Uhrzeit oder relativ),
-  **eine Alarmmeldung je Alarmierungszeitpunkt**, Funkplan, Rollenkarten mit Eskalationsstufen,
+  **eine Alarmmeldung je Alarmierungszeitpunkt**, Funkplan mit grafischer Übersicht, Rollenkarten mit Eskalationsstufen,
   Material, Beobachtungsbogen, Nachbesprechung
 - **Übungsmappe** als PDF oder Ausdruck (Teile wählbar), Beobachter-Ansicht
 - **Dienstplan** mit Kategorien und PDF-Aushang, **Vorlagen** (auch als Datei austauschbar)
