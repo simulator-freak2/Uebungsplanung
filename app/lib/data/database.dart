@@ -4,6 +4,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
 import 'duty_catalog.dart';
+import 'lead_functions.dart';
 
 part 'database.g.dart';
 
@@ -244,6 +245,34 @@ class ExerciseAssignments extends Table with SyncColumns {
   TextColumn get personId => text()();
 }
 
+/// Führungs- bzw. Sonderfunktion einer Übung (ab Schema-Version 6).
+///
+/// Jede Übung hat ihre eigenen Führungsfunktionen; Namen dürfen mehrfach
+/// vorkommen (z. B. zwei Gruppenführer). Über [parentId] entsteht die
+/// Führungsstruktur für das Organigramm. Die Person kommt aus der Besetzung
+/// ([ExerciseAssignments] mit dieser ID als `functionId`), der Funkrufname
+/// aus dem verknüpften Funkplan-Eintrag ([radioEntryId]).
+class ExerciseLeadFunctions extends Table with SyncColumns {
+  TextColumn get exerciseId => text()();
+  TextColumn get name => text()();
+  TextColumn get requiredQualificationId => text().nullable()();
+
+  /// Übergeordnete Führungsfunktion; `null` = oberste Ebene (Einsatzleiter).
+  TextColumn get parentId => text().nullable()();
+
+  /// Geführtes Fahrzeug (Stammdaten-ID); `null` = aus der Besetzung ableiten.
+  TextColumn get vehicleId => text().nullable()();
+
+  /// Verknüpfter Eintrag im Funkplan (Funkrufname).
+  TextColumn get radioEntryId => text().nullable()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+
+  // ab Schema-Version 7
+  /// Rubrik: `fuehrung` (Organigramm) oder `durchfuehrung` (Übungsleitung,
+  /// Beobachter, Mimenbetreuung …).
+  TextColumn get kind => text().withDefault(const Constant('fuehrung'))();
+}
+
 /// Zeile im Alarmierungsplan. Zeiten in Minuten relativ zum Übungsbeginn.
 class AlarmPlanEntries extends Table with SyncColumns {
   TextColumn get exerciseId => text()();
@@ -348,6 +377,7 @@ class Lessons extends Table with SyncColumns {
   CrewPatternFunctions,
   Keywords,
   Exercises,
+  ExerciseLeadFunctions,
   ExercisePhases,
   ExerciseSafetyChecks,
   ExerciseVehicles,
@@ -375,7 +405,10 @@ class AppDatabase extends _$AppDatabase {
       ));
 
   @override
-  int get schemaVersion => 6;
+  // 6: Kategorien des Dienstplans; 7/8: Führungsfunktionen je Übung.
+  // Vorabversionen haben 6 und 7 unterschiedlich belegt, deshalb prüfen die
+  // Schritte ab 6, was tatsächlich vorhanden ist.
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -417,20 +450,36 @@ class AppDatabase extends _$AppDatabase {
               await m.addColumn(exercises, c);
             }
           }
-          if (from < 6) {
-            await m.createTable(dutyCategories);
-            await m.createTable(dutyTypes);
-            if (from >= 2) {
-              await m.addColumn(exercises, exercises.categoryId);
-              await m.addColumn(exercises, exercises.dutyTypeId);
+          if (from < 8) {
+            // Kategorien und Dienstarten des Dienstplans.
+            if (!await _hasTable('duty_categories')) {
+              await m.createTable(dutyCategories);
+              await m.createTable(dutyTypes);
+              for (final c in [exercises.categoryId, exercises.dutyTypeId]) {
+                if (!await _hasColumn('exercises', c.name)) await m.addColumn(exercises, c);
+              }
+              await migrateLegacyCategories(this);
             }
-            await migrateLegacyCategories(this);
+            // Zuletzt, weil hier schon mit dem vollständigen Schema gelesen wird.
+            if (!await _hasTable('exercise_lead_functions')) {
+              await m.createTable(exerciseLeadFunctions);
+              if (from >= 2) await migrateLeadFunctions(this);
+            } else if (!await _hasColumn('exercise_lead_functions', 'kind')) {
+              await m.addColumn(exerciseLeadFunctions, exerciseLeadFunctions.kind);
+              await migrateRunFunctions(this);
+            }
           }
         },
         beforeOpen: (details) async {
           if (!details.wasCreated) await repairSchema();
         },
       );
+
+  Future<bool> _hasTable(String name) async =>
+      (await customSelect("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", variables: [Variable.withString(name)]).get()).isNotEmpty;
+
+  Future<bool> _hasColumn(String table, String column) async =>
+      (await customSelect('PRAGMA table_info("$table")').get()).any((r) => r.read<String>('name') == column);
 
   /// Ergänzt fehlende Tabellen und Spalten (z. B. nach einem abgebrochenen
   /// Update oder wenn zwischendurch ein Zwischenstand der App lief).
@@ -457,6 +506,12 @@ class AppDatabase extends _$AppDatabase {
     }
     if (repaired.contains(dutyCategories.actualTableName) || repaired.contains('exercises.category_id')) {
       await migrateLegacyCategories(this);
+    }
+    // Führungsfunktionen: Vorgaben und bisherige Besetzung übernehmen.
+    if (repaired.contains(exerciseLeadFunctions.actualTableName)) {
+      await migrateLeadFunctions(this);
+    } else if (repaired.contains('${exerciseLeadFunctions.actualTableName}.kind')) {
+      await migrateRunFunctions(this);
     }
     return repaired;
   }
