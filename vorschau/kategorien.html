@@ -1,0 +1,465 @@
+<title>Kategorien und Dienstarten</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: App-Kopf mit Reitern, darunter Arbeitsfläche. Farben und Schriften wie in vorschau/index.html (Rot/Gelb der App). */
+:root{
+  --bg:#f7f4f2; --surface:#ffffff; --surface2:#f0ebe8; --line:#e2d9d4;
+  --fg:#241c1a; --muted:#6c605b;
+  --red:#c8102e; --red-ink:#ffffff; --red-soft:#fbe3e6;
+  --yellow:#ffcc00; --yellow-ink:#2a2200; --yellow-soft:#fff5cc;
+  --warn:#a85d00; --warn-soft:#fff0dc; --paper:#ffffff; --paper-fg:#1d1d1d; --paper-line:#d9d9d9;
+  --font-display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --font-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#171312; --surface:#221c1b; --surface2:#2c2524; --line:#3d3433;
+  --fg:#f3ecea; --muted:#b3a7a3;
+  --red:#ff5a6e; --red-ink:#2a0007; --red-soft:#4a1a21;
+  --yellow:#ffd633; --yellow-ink:#2a2200; --yellow-soft:#3f3510;
+  --warn:#ffb457; --warn-soft:#45300f; --paper:#f4f1ef; --paper-fg:#1d1d1d; --paper-line:#cfcac7; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#171312; --surface:#221c1b; --surface2:#2c2524; --line:#3d3433;
+  --fg:#f3ecea; --muted:#b3a7a3;
+  --red:#ff5a6e; --red-ink:#2a0007; --red-soft:#4a1a21;
+  --yellow:#ffd633; --yellow-ink:#2a2200; --yellow-soft:#3f3510;
+  --warn:#ffb457; --warn-soft:#45300f; --paper:#f4f1ef; --paper-fg:#1d1d1d; --paper-line:#cfcac7; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:14px;line-height:1.5}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.top{background:var(--surface);border-bottom:1px solid var(--line)}
+.top .in,.page{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top .in{padding-block:14px 0;display:grid;gap:10px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:8px;background:var(--red);display:grid;place-items:center;flex:none;color:var(--red-ink);font-family:var(--font-display);font-weight:700}
+.brand b{font-family:var(--font-display);font-size:20px;line-height:1.1}
+.brand small{display:block;color:var(--muted);font-size:12px}
+.tabs{display:flex;gap:2px;overflow-x:auto}
+.tabs a{padding:9px 14px;border-bottom:3px solid transparent;text-decoration:none;color:var(--muted);font-weight:600;white-space:nowrap}
+.tabs a[aria-current="page"]{color:var(--red);border-color:var(--red)}
+.page{padding-block:20px 48px;display:grid;gap:16px}
+h1{font-family:var(--font-display);font-size:28px;margin:0;line-height:1.15;text-wrap:balance}
+h2{font-family:var(--font-display);font-size:19px;margin:0;text-wrap:balance}
+h3{font-size:13px;margin:0}
+.muted{color:var(--muted)} .small{font-size:12px}
+.eyebrow{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:12px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{justify-content:space-between}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-weight:600;font-size:13px;display:inline-flex;gap:6px;align-items:center}
+.btn:hover{background:var(--surface2)}
+.btn.primary{background:var(--red);border-color:var(--red);color:var(--red-ink)}
+.btn.sm{padding:4px 10px;font-size:12px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:6px 12px;font-weight:600;font-size:13px}
+.seg button[aria-pressed="true"]{background:var(--red);color:var(--red-ink)}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:600;background:var(--surface)}
+.chip[aria-pressed="false"]{opacity:.5;text-decoration:line-through}
+.sw{width:11px;height:11px;border-radius:3px;flex:none;display:inline-block}
+.note{background:var(--yellow-soft);border:1px solid var(--yellow);border-radius:10px;padding:10px 14px;display:grid;gap:8px}
+.note b{font-weight:600}
+.q{font-family:var(--font-mono);font-size:11px;font-weight:600;background:var(--yellow);color:var(--yellow-ink);border-radius:4px;padding:1px 6px;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px}
+.legend .grp{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.legend .grp b{font-size:12px}
+.legend span{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
+.year{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.month{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 10px 12px;display:grid;gap:5px;align-content:start}
+.month h3{font-size:15px;font-family:var(--font-display);font-weight:700}
+.ev{display:flex;gap:6px;align-items:baseline;background:var(--surface2);border-radius:4px;padding:4px 7px;border-left:4px solid var(--c);font-size:12.5px;text-align:left;border-top:0;border-right:0;border-bottom:0;width:100%}
+.ev .d{font-weight:700;font-variant-numeric:tabular-nums;flex:none}
+.ev .k{font-family:var(--font-mono);font-size:10px;font-weight:600;border-radius:3px;padding:0 4px;background:var(--surface);border:1px solid var(--line);flex:none}
+.ev .fb{color:var(--muted);font-style:italic}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.grid-ex{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:820px){.grid2,.grid-ex{grid-template-columns:minmax(0,1fr)}}
+label.f{display:grid;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
+input[type=text],select{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:7px 9px;font-size:14px;color:var(--fg);width:100%;min-width:0}
+input[type=color]{width:34px;height:30px;border:1px solid var(--line);border-radius:6px;padding:2px;background:var(--surface);flex:none}
+.cat{border:1px solid var(--line);border-radius:10px;background:var(--surface);display:grid}
+.cat-h{display:flex;gap:10px;align-items:center;padding:12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.cat-h input[type=text]{font-weight:700;font-size:15px;flex:1 1 180px;width:auto}
+.types{display:grid;gap:0}
+.trow{display:grid;grid-template-columns:34px minmax(0,1fr) 70px auto;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
+.trow:last-child{border-bottom:0}
+.trow .use{font-size:12px;color:var(--muted);white-space:nowrap}
+.cat-f{padding:10px 12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;background:var(--surface2);border-radius:0 0 10px 10px}
+.checks{display:grid;gap:6px}
+.checks label{display:flex;gap:8px;align-items:center;font-size:13.5px}
+.checks .sub{padding-left:24px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.checks .sub label{font-size:12.5px;color:var(--muted)}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:6px;min-width:0}
+legend{font-size:12px;color:var(--muted);font-weight:600;padding:0;margin-bottom:4px}
+.radios{display:flex;flex-wrap:wrap;gap:6px 14px}
+.radios label{display:flex;gap:6px;align-items:center;font-size:13.5px}
+.paperwrap{overflow-x:auto;background:var(--surface2);border-radius:10px;padding:16px}
+.paper{background:var(--paper);color:var(--paper-fg);width:595px;max-width:none;margin:0 auto;padding:30px 32px;box-shadow:0 2px 12px rgba(0,0,0,.18);font-size:9.5px;line-height:1.35;min-height:400px}
+.paper .org{color:#666;font-size:9px}
+.paper .t{font-weight:700;font-size:18px;font-family:var(--font-body);margin:0 0 8px}
+.paper .sec{font-weight:700;font-size:11px;margin:10px 0 3px;display:flex;align-items:center;gap:6px}
+.paper table{border-collapse:collapse;width:100%;font-size:inherit}
+.paper th{background:#c8102e;color:#fff;text-align:left;padding:3px 5px;font-weight:700}
+.paper td{padding:3px 5px;border-bottom:1px solid var(--paper-line);vertical-align:top}
+.paper tr:nth-child(even) td{background:#f3f3f3}
+.paper .foot{text-align:right;font-size:8px;margin-top:10px;color:#666}
+pre.ics{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px;font-family:var(--font-mono);font-size:12px;overflow-x:auto;margin:0;max-height:440px}
+.dialog{max-width:620px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.12);padding:20px;display:grid;gap:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:520px){.two{grid-template-columns:1fr}}
+.cmp{display:grid;gap:6px}
+.mwrap{overflow-x:auto}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;min-width:640px}
+.mgrid .wd{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:0 4px}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:8px;min-height:92px;padding:4px;display:grid;gap:3px;align-content:start}
+.day.out{background:transparent;border-style:dashed;opacity:.55}
+.day .n{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}
+.day.over,.month.over{outline:3px dashed var(--red);outline-offset:-2px;background:var(--red-soft)}
+.ev[draggable="true"]{cursor:grab}
+.ev.drag{opacity:.4}
+.ev .ok{color:#1f7a45;font-weight:700;flex:none}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);border-radius:10px;padding:10px 14px;display:flex;gap:14px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:20;max-width:calc(100% - 32px)}
+.toast[hidden]{display:none}
+.toast button{background:none;border:0;color:var(--yellow);font-weight:700}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;z-index:30;padding:16px}
+.repl{background:var(--warn-soft);border-top:1px solid var(--line);padding:10px 12px;display:grid;gap:8px}
+.cmp .ev{cursor:default}
+.cmp .lab{font-size:11px;color:var(--muted);font-weight:600}
+@media (prefers-reduced-motion:no-preference){.ev,.btn,.chip{transition:background .15s,opacity .15s}}
+</style>
+
+<div class="top"><div class="in">
+  <div class="brand"><div class="logo" aria-hidden="true">Ü</div><div><b>Übungsplaner · Vorschau</b><small>Kategorien, Dienstarten, Anzeige Titel/Thema, Exporte je Kategorie</small></div></div>
+  <nav class="tabs" id="tabs"></nav>
+</div></div>
+<main class="page" id="view"></main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const MONTHS=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
+const YEAR=2027;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let uid=100;
+
+/* Beispieldaten (Feuerwehr). Kategorien mit eigenen Dienstarten. */
+const S={
+  cats:[
+    {id:'ued',name:'Übungsdienst',color:'#c8102e',types:[
+      {id:'p',name:'Praxis',short:'P',color:'#c8102e'},
+      {id:'t',name:'Theorie',short:'T',color:'#8a7f7b'},
+      {id:'s',name:'Sonderdienst / Gemeinsame Übung',short:'S',color:'#e0a800'}]},
+    {id:'jf',name:'Jugendfeuerwehr',color:'#2e7db5',types:[
+      {id:'jp',name:'Praxis',short:'P',color:'#2e7db5'},
+      {id:'jt',name:'Theorie',short:'T',color:'#7aa7c7'},
+      {id:'js',name:'Sonderdienst / Ausflug',short:'S',color:'#1b4f75'}]},
+    {id:'as',name:'Atemschutz',color:'#d9730d',types:[
+      {id:'ab',name:'Belastungsübung',short:'B',color:'#d9730d'},
+      {id:'au',name:'Unterweisung',short:'U',color:'#b08a5a'}]},
+  ],
+  ev:[
+    [0,12,'ued','t','Jahresunterweisung UVV','Unfallverhütung'],
+    [0,26,'ued','p','Gerätekunde HLF 20','Beladung'],
+    [1,9,'ued','p','Wasserentnahme Hydrant','Wasserversorgung'],
+    [1,16,'jf','jt','Knoten und Stiche','Grundlagen'],
+    [1,23,'ued','t','Sprechfunk digital','Funk'],
+    [2,9,'ued','p','THL: Verkehrsunfall mit eingeklemmter Person','Technische Hilfeleistung',1],
+    [2,13,'as','ab','Belastungsübung Atemschutzstrecke','Atemschutz'],
+    [2,23,'ued','s','Gemeinsame Übung mit Nachbarwehr','Brandbekämpfung'],
+    [3,6,'ued','p','Menschenrettung über Leitern','Retten'],
+    [3,20,'jf','jp','Löschangriff aus offenem Gewässer',''],
+    [4,4,'ued','p','Brandeinsatz Wohngebäude','Brandbekämpfung'],
+    [4,18,'as','au','Atemschutz-Unterweisung',''],
+    [5,1,'ued','t','Gefahrgut: Erkennen und Absichern','ABC-Einsatz'],
+    [5,15,'ued','s','Tag der offenen Tür',''],
+    [5,26,'jf','js','Zeltlager Kreisjugendfeuerwehr','Gemeinschaft'],
+    [6,6,'ued','p','Vegetationsbrand','Brandbekämpfung'],
+    [7,24,'ued','p','Pumpen und Lenzen','Hochwasser'],
+    [8,7,'ued','s','Großübung Industriegebiet','Zusammenarbeit Hilfsorganisationen'],
+    [8,21,'jf','jt','Fahrzeugkunde','Fahrzeuge'],
+    [9,5,'ued','t','Erste Hilfe Auffrischung','Sanitätsdienst'],
+    [9,19,'as','ab','Belastungsübung Atemschutzstrecke','Atemschutz'],
+    [10,2,'ued','p','Absturzsicherung','Retten aus Höhen'],
+    [10,16,'jf','jp','Leistungsspange Vorbereitung','Leistungsabzeichen'],
+    [11,7,'ued','t','Jahresabschluss und Nachbesprechung',''],
+  ].map(([m,d,c,t,title,topic,ok])=>({id:uid++,date:new Date(YEAR,m,d),cat:c,type:t,title,topic,ok:!!ok})),
+  plan:{show:'titel',cats:null,view:'jahr',month:2},toast:null,move:null,del:null,          // Dienstplan: Anzeige und Filter (null = alle)
+  colorBy:'kategorie',                     // Frage F2
+  ex:{format:'pdf',show:'titel',cats:['ued'],types:null,layout:'tabelle',col:true},
+  dlg:{title:'THL: Verkehrsunfall mit eingeklemmter Person',topic:'Technische Hilfeleistung',cat:'ued',type:'p'},
+};
+const cat=id=>S.cats.find(c=>c.id===id);
+const typ=(c,t)=>cat(c)?.types.find(x=>x.id===t);
+const color=e=>S.colorBy==='dienstart'?(typ(e.cat,e.type)?.color||cat(e.cat)?.color):cat(e.cat)?.color;
+const uses=(c,t)=>S.ev.filter(e=>e.cat===c&&(t==null||e.type===t)).length;
+
+/* Anzeige: Titel, Thema oder Titel – Thema. Leeres Thema: Titel als Ersatz (Frage F5). */
+function label(e,mode){
+  const tp=(e.topic||'').trim();
+  if(mode==='thema') return tp?{text:tp}:{text:e.title,fallback:true};
+  if(mode==='kombi') return {text:tp?`${e.title} – ${tp}`:e.title};
+  return {text:e.title};
+}
+const fmtDate=d=>`${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.`;
+const SHOW=[['titel','Titel'],['thema','Thema'],['kombi','Titel – Thema']];
+const seg=(name,val)=>`<div class="seg" role="group">${SHOW.map(([k,l])=>`<button data-${name}="${k}" aria-pressed="${val===k}">${l}</button>`).join('')}</div>`;
+
+function evBtn(e,mode,withDate=true,drag=false){
+  const l=label(e,mode), t=typ(e.cat,e.type);
+  return `<button class="ev" ${drag?`draggable="true" data-ev="${e.id}"`:''} style="--c:${color(e)}" title="${esc(cat(e.cat)?.name)} · ${esc(t?.name)}${e.ok?' · freigegeben':''}">${withDate?`<span class="d">${fmtDate(e.date)}</span>`:''}${e.ok?'<span class="ok" aria-label="freigegeben">✓</span>':''}<span class="k">${esc(t?.short||'?')}</span><span class="${l.fallback?'fb':''}">${esc(l.text)}</span></button>`;
+}
+function legend(){
+  return `<div class="legend">${S.cats.map(c=>`<div class="grp"><b style="display:inline-flex;gap:5px;align-items:center"><i class="sw" style="background:${c.color}"></i>${esc(c.name)}</b>${c.types.map(t=>`<span>${S.colorBy==='dienstart'?`<i class="sw" style="background:${t.color}"></i>`:''}<b class="k" style="font-family:var(--font-mono);font-size:10px">${esc(t.short)}</b> ${esc(t.name)}</span>`).join('')}</div>`).join('')}</div>`;
+}
+function variants(){
+  return '';`<div class="note"><div class="row between"><b>Zum Vergleichen</b><span class="q">Frage F2</span></div>
+  <div class="row"><span class="small">Farbe im Dienstplan nach</span>
+   <div class="seg"><button data-colorby="kategorie" aria-pressed="${S.colorBy==='kategorie'}">Kategorie</button><button data-colorby="dienstart" aria-pressed="${S.colorBy==='dienstart'}">Dienstart</button></div>
+   <span class="small muted">Das Kürzel (P, T, S …) zeigt die Dienstart in beiden Fällen.</span></div></div>`;
+}
+
+/* ---------- Dienstplan ---------- */
+function vPlan(){
+  const sel=S.plan.cats||S.cats.map(c=>c.id);
+  const list=S.ev.filter(e=>sel.includes(e.cat)).sort((a,b)=>a.date-b.date);
+  return `<div class="row between"><div><span class="eyebrow">Planung</span><h1>Dienstplan ${YEAR}</h1><span class="muted">${list.length} von ${S.ev.length} Terminen</span></div>
+   <div class="row"><button class="btn" data-go="export">Exportieren …</button><button class="btn primary" data-go="eckdaten">+ Termin</button></div></div>
+  ${variants()}
+  <div class="panel">
+   <div class="row between"><div class="row"><span class="small muted" style="font-weight:600">Kategorien</span>
+     <button class="chip" data-allcats aria-pressed="${!S.plan.cats}">Alle</button>
+     ${S.cats.map(c=>`<button class="chip" data-plancat="${c.id}" aria-pressed="${sel.includes(c.id)}"><i class="sw" style="background:${c.color}"></i>${esc(c.name)}</button>`).join('')}</div>
+    <div class="row"><span class="small muted" style="font-weight:600">Anzeige</span>${seg('planshow',S.plan.show)}
+     <div class="seg"><button data-pview="jahr" aria-pressed="${S.plan.view==='jahr'}">Jahr</button><button data-pview="monat" aria-pressed="${S.plan.view==='monat'}">Monat</button></div></div></div>
+   ${legend()}
+   ${S.plan.show==='thema'?'<p class="small muted" style="margin:0">Kursiv: Termin ohne Thema, es wird der Titel gezeigt.</p>':''}
+  </div>
+  <p class="small muted" style="margin:0">Termine lassen sich mit der Maus verschieben. ${S.plan.view==='jahr'?'Auf einen anderen Monat ziehen öffnet die Datumsauswahl.':'Auf einen Tag ziehen setzt das neue Datum, die Uhrzeit bleibt.'} Auf dem Tablet (nur ansehen) gibt es kein Verschieben.</p>
+  ${S.plan.view==='jahr'?`<div class="year">${MONTHS.map((mn,i)=>{const es=list.filter(e=>e.date.getMonth()===i);return `<div class="month" data-dropm="${i}"><h3>${mn}</h3>${es.map(e=>evBtn(e,S.plan.show,true,true)).join('')||'<span class="muted small">–</span>'}</div>`}).join('')}</div>`:monthGrid(list)}
+  ${moveDlg()}`;
+}
+function monthGrid(list){
+  const m=S.plan.month, first=new Date(YEAR,m,1), off=(first.getDay()+6)%7, days=new Date(YEAR,m+1,0).getDate();
+  const cells=[];for(let i=0;i<Math.ceil((off+days)/7)*7;i++){cells.push(new Date(YEAR,m,i-off+1))}
+  return `<div class="panel"><div class="row between"><button class="btn sm" data-mprev ${m===0?'disabled':''}>‹ ${m?MONTHS[m-1]:''}</button><h2>${MONTHS[m]} ${YEAR}</h2><button class="btn sm" data-mnext ${m===11?'disabled':''}>${m<11?MONTHS[m+1]:''} ›</button></div>
+  <div class="mwrap"><div class="mgrid">${['Mo','Di','Mi','Do','Fr','Sa','So'].map(w=>`<div class="wd">${w}</div>`).join('')}
+  ${cells.map(d=>{const inM=d.getMonth()===m;const es=inM?list.filter(e=>+e.date===+d):[];return `<div class="day ${inM?'':'out'}" ${inM?`data-dropd="${d.getDate()}"`:''}><span class="n">${d.getDate()}</span>${es.map(e=>evBtn(e,S.plan.show,false,true)).join('')}</div>`}).join('')}</div></div></div>`;
+}
+function moveDlg(){
+  const mv=S.move;if(!mv)return '';const e=S.ev.find(x=>x.id===mv.id);
+  return `<div class="modal"><div class="dialog" style="width:min(420px,100%)"><h2>Termin verschieben</h2><span class="muted">${esc(e.title)} · bisher ${fmtDate(e.date)}${YEAR}</span>
+   <label class="f">Neues Datum in ${MONTHS[mv.m]}<select id="mv-day" data-mvday>${Array.from({length:new Date(YEAR,mv.m+1,0).getDate()},(_,i)=>{const d=new Date(YEAR,mv.m,i+1);return `<option value="${i+1}" ${i+1===mv.d?'selected':''}>${WD[d.getDay()]}, ${fmtDate(d)}${YEAR}</option>`}).join('')}</select></label>
+   <div class="row" style="justify-content:flex-end"><button class="btn" data-mvcancel>Abbrechen</button><button class="btn primary" data-mvok>Verschieben</button></div></div></div>`;
+}
+function doMove(id,date){
+  const e=S.ev.find(x=>x.id===id);if(!e||+e.date===+date)return;
+  const old=e.date;e.date=date;
+  S.toast={text:`„${e.title}“ verschoben auf ${WD[date.getDay()]}, ${fmtDate(date)}${YEAR}${e.ok?' · Freigabe bleibt bestehen':''}`,undo:()=>{e.date=old}};
+}
+
+/* ---------- Einstellungen: Kategorien ---------- */
+function replOpts(c,t){
+  return S.cats.flatMap(k=>k.types.filter(x=>!(k.id===c&&(t==null||x.id===t))).map(x=>[k.id+':'+x.id,k.name+' · '+x.name])).filter(([k])=>t!=null||!k.startsWith(c+':'));
+}
+function replBox(c){
+  const d=S.del;if(!d||d.c!==c)return '';const n=uses(d.c,d.t);const what=d.t==null?`Kategorie „${cat(c).name}“`:`Dienstart „${typ(c,d.t).name}“`;
+  return `<div class="repl"><b>${esc(what)} löschen</b><span class="small">${n} Termine verwenden sie. Wohin verschieben?</span>
+   <select id="del-to" data-delto>${replOpts(d.c,d.t).map(([k,l])=>`<option value="${k}" ${k===d.to?'selected':''}>${esc(l)}</option>`).join('')}</select>
+   <div class="row" style="justify-content:flex-end"><button class="btn sm" data-delcancel>Abbrechen</button><button class="btn sm primary" data-delok>Verschieben und löschen</button></div></div>`;
+}
+function vCats(){
+  return `<div class="row between"><div><span class="eyebrow">Einstellungen</span><h1>Kategorien und Dienstarten</h1><span class="muted">Jede Kategorie hat eigene Dienstarten. Die Reihenfolge gilt auch für Legende und Export.</span></div>
+   <button class="btn primary" data-addcat>+ Kategorie</button></div>
+  ${variants()}
+  <div class="grid2">${S.cats.map((c,ci)=>{const n=uses(c.id);return `<section class="cat">
+   <div class="cat-h"><input type="color" value="${c.color}" data-ccolor="${c.id}" aria-label="Farbe ${esc(c.name)}" id="cc-${c.id}">
+    <input type="text" value="${esc(c.name)}" data-cname="${c.id}" aria-label="Name der Kategorie" id="cn-${c.id}">
+    <button class="btn sm" data-cup="${ci}" ${ci===0?'disabled':''} aria-label="nach oben">↑</button><button class="btn sm" data-cdown="${ci}" ${ci===S.cats.length-1?'disabled':''} aria-label="nach unten">↓</button></div>
+   <div class="types">
+    <div class="trow small muted" style="font-weight:600"><span>${S.colorBy==='dienstart'?'Farbe':''}</span><span>Dienstart</span><span>Kürzel</span><span></span></div>
+    ${c.types.map(t=>{const u=uses(c.id,t.id);return `<div class="trow">
+     ${S.colorBy==='dienstart'?`<input type="color" value="${t.color}" data-tcolor="${c.id}:${t.id}" aria-label="Farbe ${esc(t.name)}" id="tc-${c.id}-${t.id}">`:'<span></span>'}
+     <input type="text" value="${esc(t.name)}" data-tname="${c.id}:${t.id}" aria-label="Name der Dienstart" id="tn-${c.id}-${t.id}">
+     <input type="text" value="${esc(t.short)}" maxlength="3" data-tshort="${c.id}:${t.id}" aria-label="Kürzel" id="ts-${c.id}-${t.id}">
+     <span class="row" style="gap:6px;flex-wrap:nowrap"><span class="use">${u} Termine</span><button class="btn sm" data-tdel="${c.id}:${t.id}" ${c.types.length<2?'disabled title="Jede Kategorie braucht mindestens eine Dienstart."':''} aria-label="Dienstart löschen">✕</button></span></div>`}).join('')}
+   </div>
+   <div class="cat-f"><button class="btn sm" data-addtype="${c.id}">+ Dienstart</button>
+    <span class="row" style="gap:8px"><span class="small muted">${n} Termine</span><button class="btn sm" data-cdel="${c.id}" ${S.cats.length<2?'disabled':''}>Kategorie löschen</button></span></div>
+   ${replBox(c.id)}
+  </section>`}).join('')}</div>
+  <p class="small muted" style="margin:0">Bearbeiten dürfen Administrator und TL/Wehrführer. Planer wählen nur aus. Löschen einer verwendeten Kategorie oder Dienstart fragt nach einem Ersatz.</p>`;
+}
+
+/* ---------- Eckdaten einer Übung ---------- */
+function vDlg(){
+  const d=S.dlg, c=cat(d.cat)||S.cats[0];
+  if(!c.types.some(t=>t.id===d.type)) d.type=c.types[0]?.id;
+  const e={...d,date:new Date(YEAR,2,9)};
+  return `<div><span class="eyebrow">Übung</span><h1>Eckdaten bearbeiten</h1><span class="muted">Die Auswahl der Dienstart hängt von der Kategorie ab.</span></div>
+  <div class="grid2"><div class="dialog">
+   <label class="f">Titel *<input type="text" id="d-title" data-dlg="title" value="${esc(d.title)}"></label>
+   <div class="two">
+    <label class="f">Kategorie<select id="d-cat" data-dlg="cat">${S.cats.map(x=>`<option value="${x.id}" ${x.id===c.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+    <label class="f">Dienstart<select id="d-type" data-dlg="type">${c.types.map(x=>`<option value="${x.id}" ${x.id===d.type?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+   </div>
+   <div class="two"><label class="f">Datum<input type="text" id="d-date" value="Di, 09.03.${YEAR}" readonly></label><label class="f">Beginn – Ende<input type="text" id="d-time" value="19:00 – 21:30" readonly></label></div>
+   <label class="f">Thema<input type="text" id="d-topic" data-dlg="topic" value="${esc(d.topic)}"></label>
+   <div class="two"><label class="f">Ort<input type="text" id="d-loc" value="Übungsgelände Bauhof" readonly></label><label class="f">Einheit<input type="text" id="d-unit" value="Löschzug 1" readonly></label></div>
+   <div class="row" style="justify-content:flex-end"><button class="btn">Abbrechen</button><button class="btn primary">Speichern</button></div>
+  </div>
+  <div class="panel"><h2>So erscheint der Termin im Dienstplan</h2>
+   ${SHOW.map(([k,l])=>`<div class="cmp"><span class="lab">${l}</span>${evBtn(e,k)}</div>`).join('')}
+   <p class="small muted" style="margin:0">Feld „Thema“ leeren, um den Ersatz zu sehen: Bei „Thema“ erscheint dann der Titel (kursiv), bei „Titel – Thema“ nur der Titel.</p>
+  </div></div>`;
+}
+
+/* ---------- Export ---------- */
+function exList(){
+  const x=S.ex;
+  return S.ev.filter(e=>x.cats.includes(e.cat)&&(!x.types||x.types.includes(e.cat+':'+e.type))).sort((a,b)=>a.date-b.date);
+}
+function paper(list){
+  const x=S.ex, catsSel=S.cats.filter(c=>x.cats.includes(c.id));
+  const name=catsSel.length===S.cats.length?'':' · '+catsSel.map(c=>c.name).join(', ');
+  const head=`<tr><th style="width:62px">Datum</th><th style="width:58px">Zeit</th><th>Dienst</th>${x.col?`<th style="width:${x.layout==='tabelle'?150:110}px">${x.layout==='tabelle'?'Kategorie · Dienstart':'Dienstart'}</th>`:''}<th>Ort</th></tr>`;
+  const row=e=>{const l=label(e,x.show),t=typ(e.cat,e.type);return `<tr><td>${WD[e.date.getDay()]}, ${fmtDate(e.date)}${YEAR}</td><td>19:00–21:30</td><td>${esc(l.text)}</td>${x.col?`<td>${x.layout==='tabelle'?esc(cat(e.cat).name)+' · ':''}${esc(t?.name)}</td>`:''}<td>Gerätehaus</td></tr>`};
+  let body;
+  if(!list.length) body='<p>Keine Termine für diese Auswahl.</p>';
+  else if(x.layout==='tabelle') body=`<table>${head}${list.map(row).join('')}</table>`;
+  else body=catsSel.map(c=>{const es=list.filter(e=>e.cat===c.id);return es.length?`<div class="sec"><i class="sw" style="background:${c.color}"></i>${esc(c.name)}</div><table>${head}${es.map(row).join('')}</table>`:''}).join('');
+  return `<div class="paper"><div class="org">Freiwillige Feuerwehr Musterstadt</div><div class="t">Dienstplan ${YEAR}${esc(name)}</div>${body}<div class="foot">Stand 28.11.2026 · Seite 1/1</div></div>`;
+}
+function ics(list){
+  const p=n=>String(n).padStart(2,'0');
+  const ds=d=>`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}`;
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Übungsplaner//DE',...list.slice(0,6).flatMap(e=>['BEGIN:VEVENT',`UID:${e.id}@uebungsplaner`,`DTSTART;TZID=Europe/Berlin:${ds(e.date)}T190000`,`DTEND;TZID=Europe/Berlin:${ds(e.date)}T213000`,`SUMMARY:${label(e,S.ex.show).text}`,`CATEGORIES:${cat(e.cat).name},${typ(e.cat,e.type)?.name}`,'LOCATION:Gerätehaus','END:VEVENT']),list.length>6?`… ${list.length-6} weitere Termine`:'' ,'END:VCALENDAR'].filter(Boolean).join('\n');
+}
+function vExport(){
+  const x=S.ex, list=exList();
+  const fmts=[['pdf','PDF-Aushang'],['druck','Drucken'],['ical','iCal-Datei (.ics)']];
+  return `<div class="row between"><div><span class="eyebrow">Dienstplan</span><h1>Exportieren</h1><span class="muted">${list.length} Termine in der Auswahl</span></div>
+   <button class="btn" data-go="dienstplan">Zurück zum Dienstplan</button></div>
+  <div class="grid-ex"><div class="panel">
+   <fieldset><legend>Format</legend><div class="radios">${fmts.map(([k,l])=>`<label><input type="radio" name="fmt" id="fmt-${k}" value="${k}" ${x.format===k?'checked':''} data-exfmt>${l}</label>`).join('')}</div></fieldset>
+   <fieldset><legend>Kategorien und Dienstarten</legend><div class="checks">
+    ${S.cats.map(c=>`<label><input type="checkbox" id="exc-${c.id}" data-excat="${c.id}" ${x.cats.includes(c.id)?'checked':''}><i class="sw" style="background:${c.color}"></i><b>${esc(c.name)}</b><span class="muted small">(${uses(c.id)})</span></label>
+     <div class="sub">${c.types.map(t=>`<label><input type="checkbox" id="ext-${c.id}-${t.id}" data-extype="${c.id}:${t.id}" ${x.cats.includes(c.id)&&(!x.types||x.types.includes(c.id+':'+t.id))?'checked':''} ${x.cats.includes(c.id)?'':'disabled'}>${esc(t.name)}</label>`).join('')}</div>`).join('')}
+   </div></fieldset>
+   <fieldset><legend>Im Feld „Dienst“ anzeigen</legend>${seg('exshow',x.show)}</fieldset>
+   ${x.format==='ical'?'':`<fieldset><legend>Gliederung</legend><div class="radios">
+     <label><input type="radio" name="lay" id="lay-t" value="tabelle" ${x.layout==='tabelle'?'checked':''} data-exlay>Eine Tabelle</label>
+     <label><input type="radio" name="lay" id="lay-k" value="kategorie" ${x.layout==='kategorie'?'checked':''} data-exlay>Abschnitt je Kategorie</label></div>
+     <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ex-col" data-excol ${x.col?'checked':''}>Spalte mit Kategorie/Dienstart</label></fieldset>`}
+   <button class="btn primary" style="justify-self:start">${x.format==='ical'?'iCal-Datei speichern':x.format==='druck'?'Drucken':'PDF speichern'}</button>
+  </div>
+  <div class="panel"><h2>${x.format==='ical'?'Inhalt der iCal-Datei':'Vorschau Aushang (A4)'}</h2>${x.format==='ical'?`<pre class="ics">${esc(ics(list))}</pre>`:`<div class="paperwrap">${paper(list)}</div>`}</div></div>`;
+}
+
+/* ---------- Fragenübersicht ---------- */
+function vFragen(){
+  const F=[
+   ['Aufbau','Kategorie → eigene Dienstarten je Kategorie. Jede Kategorie hat mindestens eine Dienstart.'],
+   ['Farbe','Je Kategorie. Die Dienstart steht als Kürzel am Termin.'],
+   ['Rechte','Administrator und TL/Wehrführer pflegen Kategorien, Planer wählen nur aus.'],
+   ['Löschen','Bei verwendeter Kategorie/Dienstart wird ein Ersatz gewählt, die Termine wandern dorthin.'],
+   ['Leeres Thema','Titel als Ersatz (im Dienstplan kursiv).'],
+   ['Exporte','PDF-Aushang, Drucken und neu iCal (.ics): Filter nach Kategorie und Dienstart, Wahl Titel/Thema/Titel – Thema.'],
+   ['Aushang','Gliederung beim Export wählbar (eine Tabelle oder je Kategorie), Spalte Kategorie/Dienstart abschaltbar.'],
+   ['Merken','Anzeige, Filter und Ansicht pro Gerät. Der Export startet mit der aktuellen Dienstplan-Einstellung.'],
+   ['Verschieben','Neue Monatsansicht mit Drag & Drop auf Tage. Jahresansicht: auf anderen Monat ziehen öffnet Datumsauswahl. Uhrzeit bleibt, Freigabe bleibt, Hinweis mit Rückgängig.'],
+   ['Übernahme','Praxis/Theorie/Sonderdienst → Übungsdienst mit gleicher Dienstart; Jugend → Jugend-Kategorie, Dienstart Praxis.'],
+  ];
+  const P=[
+   ['Feuerwehr',[['Übungsdienst','Praxis, Theorie, Sonderdienst / Gemeinsame Übung'],['Jugendfeuerwehr','Praxis, Theorie, Sonderdienst / Ausflug']]],
+   ['DLRG',[['Einsatzausbildung','Praxis, Theorie, Gemeinsame Übung'],['Wachdienst','Wachdienst, Einweisung'],['Schwimmtraining','Training, Prüfung'],['DLRG-Jugend','Praxis, Theorie, Freizeit']]],
+   ['THW',[['Ausbildung','Praxis, Theorie, Sonderdienst / Gemeinsame Übung'],['THW-Jugend','Praxis, Theorie, Sonderdienst / Ausflug']]],
+   ['DRK',[['Bereitschaftsabend','Praxis, Theorie, Sonderdienst / Gemeinsame Übung'],['Sanitätsdienst','Einweisung, Dienst'],['Jugendrotkreuz','Praxis, Theorie, Sonderdienst / Ausflug']]],
+   ['Wasserwacht',[['Übungsdienst','Praxis, Theorie, Sonderdienst / Gemeinsame Übung'],['Wachdienst','Wachdienst, Einweisung'],['Schwimmtraining','Training, Prüfung'],['Wasserwacht-Jugend','Praxis, Theorie, Freizeit']]],
+  ];
+  return `<div><span class="eyebrow">Vor der Umsetzung</span><h1>Entscheidungen</h1><span class="muted">Stand nach deinen Antworten. Die Vorgaben je Profil sind mein Vorschlag, bitte korrigieren.</span></div>
+  <div class="panel">${F.map(([t,q])=>`<div style="display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px"><b>${t}</b><span>${q}</span></div>`).join('')}</div>
+  <h2>Vorschlag: Vorgabe-Kategorien je Organisationsprofil</h2>
+  <div class="grid2">${P.map(([o,cs])=>`<div class="panel"><h2>${o}</h2>${cs.map(([c,t])=>`<div><b>${c}</b><div class="muted small">${t}</div></div>`).join('')}</div>`).join('')}</div>`;
+}
+const VIEWS=[['dienstplan','Dienstplan',vPlan],['kategorien','Einstellungen: Kategorien',vCats],['eckdaten','Übung: Eckdaten',vDlg],['export','Export',vExport],['entscheidungen','Entscheidungen',vFragen]];
+function route(){return VIEWS.find(v=>'#'+v[0]===location.hash)||VIEWS[0]}
+function render(){
+  const r=route();
+  document.getElementById('tabs').innerHTML=VIEWS.map(([k,l])=>`<a href="#${k}" ${k===r[0]?'aria-current="page"':''}>${l}</a>`).join('');
+  const f=document.activeElement?.id, pos=document.activeElement?.selectionStart;
+  document.getElementById('view').innerHTML=r[2]();
+  const tz=document.getElementById('toast');tz.hidden=!S.toast;if(S.toast)tz.innerHTML=`<span>${esc(S.toast.text)}</span><button data-undo>Rückgängig</button><button data-tclose aria-label="Schließen">✕</button>`;
+  if(f){const el=document.getElementById(f);if(el){el.focus();try{if(pos!=null)el.setSelectionRange(pos,pos)}catch(_){}}}
+}
+addEventListener('hashchange',render);
+
+const V=document.getElementById('view');
+V.addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;const ds=b.dataset;
+  if(ds.go){location.hash=ds.go;return}
+  if(ds.colorby){S.colorBy=ds.colorby}
+  else if(ds.pview){S.plan.view=ds.pview}
+  else if('mprev' in ds){S.plan.month--}
+  else if('mnext' in ds){S.plan.month++}
+  else if('mvcancel' in ds){S.move=null}
+  else if('mvok' in ds){doMove(S.move.id,new Date(YEAR,S.move.m,S.move.d));S.move=null}
+  else if('delok' in ds){const d=S.del,[rc,rt]=d.to.split(':');S.ev.forEach(e=>{if(e.cat===d.c&&(d.t==null||e.type===d.t)){e.cat=rc;e.type=rt}});
+    if(d.t==null){S.cats=S.cats.filter(c=>c.id!==d.c);S.ex.cats=S.ex.cats.filter(c=>c!==d.c)}else{const k=cat(d.c);k.types=k.types.filter(x=>x.id!==d.t)}S.del=null}
+  else if('delcancel' in ds){S.del=null}
+  else if(ds.planshow){S.plan.show=ds.planshow}
+  else if(ds.exshow){S.ex.show=ds.exshow}
+  else if('allcats' in ds){S.plan.cats=null}
+  else if(ds.plancat){const cur=S.plan.cats||S.cats.map(c=>c.id);const n=cur.includes(ds.plancat)?cur.filter(x=>x!==ds.plancat):[...cur,ds.plancat];S.plan.cats=n.length===S.cats.length?null:n}
+  else if('addcat' in ds){S.cats.push({id:'c'+uid++,name:'Neue Kategorie',color:'#5b8c3a',types:[{id:'t'+uid++,name:'Praxis',short:'P',color:'#5b8c3a'}]})}
+  else if(ds.addtype){cat(ds.addtype).types.push({id:'t'+uid++,name:'Neue Dienstart',short:'N',color:'#777777'})}
+  else if(ds.tdel){const [c,t]=ds.tdel.split(':');const k=cat(c);if(k.types.length<2)return;if(uses(c,t)){S.del={c,t,to:replOpts(c,t)[0][0]}}else k.types=k.types.filter(x=>x.id!==t)}
+  else if(ds.cdel){if(S.cats.length<2)return;if(uses(ds.cdel)){S.del={c:ds.cdel,t:null,to:replOpts(ds.cdel,null)[0][0]}}else{S.cats=S.cats.filter(c=>c.id!==ds.cdel);S.ex.cats=S.ex.cats.filter(c=>c!==ds.cdel)}}
+  else if(ds.cup||ds.cdown){const i=+(ds.cup??ds.cdown),j=ds.cup!=null?i-1:i+1;[S.cats[i],S.cats[j]]=[S.cats[j],S.cats[i]]}
+  else return;
+  render();
+});
+V.addEventListener('input',ev=>{
+  const el=ev.target, ds=el.dataset;
+  const tp=k=>{const [c,t]=k.split(':');return typ(c,t)};
+  if(ds.cname){cat(ds.cname).name=el.value}
+  else if(ds.ccolor){cat(ds.ccolor).color=el.value}
+  else if(ds.tname){tp(ds.tname).name=el.value}
+  else if(ds.tshort){tp(ds.tshort).short=el.value.toUpperCase()}
+  else if(ds.tcolor){tp(ds.tcolor).color=el.value}
+  else if(ds.dlg){S.dlg[ds.dlg]=el.value}
+  else return;
+  if(el.type!=='color'&&el.tagName!=='SELECT'&&!ds.dlg) return; // Namen ohne Neuaufbau, sonst springt der Cursor nicht
+  render();
+});
+V.addEventListener('change',ev=>{
+  const el=ev.target, ds=el.dataset, x=S.ex;
+  if('exfmt' in ds) x.format=el.value;
+  else if('exlay' in ds) x.layout=el.value;
+  else if('excol' in ds) x.col=el.checked;
+  else if(ds.excat){x.cats=el.checked?[...x.cats,ds.excat]:x.cats.filter(c=>c!==ds.excat);if(x.types){const own=cat(ds.excat).types.map(t=>ds.excat+':'+t.id);x.types=[...x.types.filter(k=>!own.includes(k)),...(el.checked?own:[])]}}
+  else if(ds.extype){const all=S.cats.flatMap(c=>c.types.map(t=>c.id+':'+t.id));let cur=x.types||all;cur=el.checked?[...cur,ds.extype]:cur.filter(k=>k!==ds.extype);x.types=all.every(k=>cur.includes(k))?null:cur}
+  else if('mvday' in ds){S.move.d=+el.value;return}
+  else if('delto' in ds){S.del.to=el.value;return}
+  else if(ds.cname||ds.tname||ds.tshort){}
+  else return;
+  render();
+});
+document.getElementById('toast').addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  if('undo' in b.dataset)S.toast.undo();
+  S.toast=null;render();
+});
+let dragId=null;
+V.addEventListener('dragstart',ev=>{const b=ev.target.closest('[data-ev]');if(!b)return;dragId=+b.dataset.ev;b.classList.add('drag');ev.dataTransfer.effectAllowed='move';try{ev.dataTransfer.setData('text/plain',String(dragId))}catch(_){}});
+V.addEventListener('dragend',()=>{dragId=null;V.querySelectorAll('.drag,.over').forEach(x=>x.classList.remove('drag','over'))});
+V.addEventListener('dragover',ev=>{const z=ev.target.closest('[data-dropd],[data-dropm]');if(!z||dragId==null)return;ev.preventDefault();V.querySelectorAll('.over').forEach(x=>x!==z&&x.classList.remove('over'));z.classList.add('over')});
+V.addEventListener('drop',ev=>{const z=ev.target.closest('[data-dropd],[data-dropm]');if(!z||dragId==null)return;ev.preventDefault();
+  const e=S.ev.find(x=>x.id===dragId);
+  if(z.dataset.dropd){doMove(dragId,new Date(YEAR,S.plan.month,+z.dataset.dropd))}
+  else{const m=+z.dataset.dropm;if(m!==e.date.getMonth())S.move={id:dragId,m,d:Math.min(e.date.getDate(),new Date(YEAR,m+1,0).getDate())}}
+  dragId=null;render()});
+render();
+</script>
