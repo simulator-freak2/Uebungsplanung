@@ -12,7 +12,14 @@ einem eigenen Server abgleichen.
 | `app/` | die Flutter-App |
 | `server/` | der Übungsplaner-Server (Dart) |
 
-## Stand: Version 2.1
+## Stand: Version 2.2
+
+Neu in 2.2: **Führungs- und Sonderfunktionen** je Übung frei anlegbar, **Organigramm**, Rubrik **Übungsdurchführung**;
+**Slippen** im Alarmierungsplan (Boot fährt auf dem Anhänger mit einem Fahrzeug zur Slipstelle, danach getrennte
+Ziele, Aufgaben und Ankunftszeiten); **mehrere Funkrufnamen** je Fahrzeug mit Auswahl im Funkplan;
+**grafische Funkplan-Übersicht**; **Lageskizze** mit Bearbeiten-Modus und taktischen Zeichen nach DV 102;
+**Jugendveranstaltungen** prüfen nur Bootsführer und Fahrer; Dienstplan schlägt beim Verschieben in einen anderen
+Monat denselben Wochentag vor.
 
 Neu in 2.1: **Dienstplan** mit frei einstellbaren **Kategorien und Dienstarten** (Vorgaben je Organisationsprofil),
 **Monatsansicht** mit Verschieben per **Drag & Drop**, Anzeige **Titel / Thema / Titel – Thema**,
@@ -20,8 +27,7 @@ Neu in 2.1: **Dienstplan** mit frei einstellbaren **Kategorien und Dienstarten**
 
 Neu in 2.0: **Server** mit Benutzerrollen und Abgleich mehrerer Geräte ([`docs/SERVER.md`](docs/SERVER.md)),
 **Tablet-App** (Android, nur ansehen), **Lageskizze** mit Karte (online/offline) und taktischen Zeichen,
-**Materialkompass**-Anbindung mit Fahrzeugreservierung, **Slippen** im Alarmierungsplan (Boot fährt auf dem Anhänger
-mit einem Fahrzeug zur Slipstelle, danach getrennte Ziele, Aufgaben und Ankunftszeiten).
+**Materialkompass**-Anbindung mit Fahrzeugreservierung.
 
 ![Lageskizze](docs/screenshots/v2-lageskizze.png)
 ![Slippen](docs/screenshots/v2-slippen.png)

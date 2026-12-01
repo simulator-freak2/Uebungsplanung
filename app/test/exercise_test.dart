@@ -167,4 +167,33 @@ void main() {
     expect(e.startMinutes, 19 * 60);
     expect(e.title, 'VU eingeklemmt');
   });
+
+  test('Jugendveranstaltung: nur Bootsführer und Kraftfahrer brauchen ihre Qualifikation', () {
+    const q = {
+      'atem': 'Atemschutzgeräteträger',
+      'gfw': 'Gruppenführer Wasserrettung',
+      'boot': 'Bootsführer A',
+      'kf': 'Kraftfahrer',
+      'san': 'Sanitäter',
+      'ma': 'Maschinist',
+    };
+    String? eff(String cat, String fn, String? req) => effectiveQualification(cat, fn, req, q);
+    expect(eff('praxis', 'Angriffstruppführer', 'atem'), 'atem');
+    expect(eff('praxis', 'Fahrer', 'san'), 'san');
+    expect(eff('jugend', 'Angriffstruppführer', 'atem'), isNull);
+    expect(eff('jugend', 'Fahrzeugführer', 'gfw'), isNull);
+    expect(eff('jugend', 'Bootsführer', 'boot'), 'boot');
+    expect(eff('jugend', 'Fahrer', 'kf'), 'kf');
+    expect(eff('jugend', 'Maschinist', 'ma'), 'ma');
+    // KTW: Fahrer braucht bei der Jugend nur den Führerschein, nicht den Sanitäter.
+    expect(eff('jugend', 'Fahrer', 'san'), 'kf');
+    expect(effectiveQualification('jugend', 'Fahrer', 'san', const {'san': 'Sanitäter'}), isNull);
+  });
+
+  test('Jugendveranstaltung wird an der Dienstplan-Kategorie erkannt', () async {
+    final youth = await repo.exercises.create(ExerciseInput(title: 'JF-Dienst', date: DateTime(2027, 3, 4), startMinutes: 18 * 60, categoryId: 'jugend', dutyTypeId: 'jugend-praxis'));
+    final adult = await newExercise();
+    expect(isYouthExercise((await repo.exercises.detail(youth))!.exercise), isTrue);
+    expect(isYouthExercise((await repo.exercises.detail(adult))!.exercise), isFalse);
+  });
 }
