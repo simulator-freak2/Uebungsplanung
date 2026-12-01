@@ -116,7 +116,9 @@ class _DutyPlanPageState extends State<DutyPlanPage> {
   Future<void> _moveToMonth(Exercise e, int month) async {
     if (e.date.year == _year && e.date.month == month) return;
     final last = DateTime(_year, month + 1, 0);
-    final initial = DateTime(_year, month, e.date.day > last.day ? last.day : e.date.day);
+    // Vorschlag: gleicher Wochentag in derselben Woche des Monats
+    // (2. Dienstag bleibt 2. Dienstag).
+    final initial = t.moveToMonth(e.date, _year, month);
     final d = await showDatePicker(
       context: context,
       helpText: '„${e.title}“ verschieben',
