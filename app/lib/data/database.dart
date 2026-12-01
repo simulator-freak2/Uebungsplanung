@@ -57,7 +57,13 @@ class Vehicles extends Table with SyncColumns {
 
   /// `fahrzeug`, `boot` oder `anhaenger`.
   TextColumn get kind => text().withDefault(const Constant('fahrzeug'))();
+  /// Haupt-Funkrufname (der erste aus [callSigns]); für Anzeigen und den
+  /// Abgleich mit Materialkompass.
   TextColumn get callSign => text().nullable()();
+
+  /// ab Schema-Version 6: alle Funkrufnamen als JSON-Liste von
+  /// {"netz", "rufname", "bezeichnung"} (siehe `VehicleCallSign`).
+  TextColumn get callSigns => text().withDefault(const Constant('[]'))();
 
   /// `einsatzbereit`, `bedingt_einsatzbereit`, `ausser_dienst`, `werkstatt`.
   TextColumn get status =>
@@ -466,7 +472,8 @@ class AppDatabase extends _$AppDatabase {
             }
           }
           if (from >= 2 && from < 9) {
-            // Version 9: neue Spalten (nur ergänzen, was noch fehlt).
+            // Version 9: neue Spalten (nur ergänzen, was noch fehlt; fehlende
+            // Tabellen legt danach repairSchema() vollständig an).
             final added = <(TableInfo<Table, Object?>, GeneratedColumn<Object>)>[
               (alarmPlanEntries, alarmPlanEntries.destination),
               (alarmPlanEntries, alarmPlanEntries.task),
@@ -475,7 +482,13 @@ class AppDatabase extends _$AppDatabase {
               (alarmPlanEntries, alarmPlanEntries.slipOffset),
             ];
             for (final (t, c) in added) {
-              if (!await _hasColumn(t.actualTableName, c.name)) await m.addColumn(t, c);
+              if (await _hasTable(t.actualTableName) && !await _hasColumn(t.actualTableName, c.name)) await m.addColumn(t, c);
+            }
+            // Mehrere Funkrufnamen je Fahrzeug: bisherigen Funkrufnamen als
+            // BOS-Digitalfunk-Rufnamen übernehmen.
+            if (await _hasTable('vehicles') && !await _hasColumn('vehicles', 'call_signs')) {
+              await m.addColumn(vehicles, vehicles.callSigns);
+              await migrateCallSigns();
             }
           }
           if (from >= 2 && from < 4) {
@@ -489,7 +502,7 @@ class AppDatabase extends _$AppDatabase {
               await m.createTable(dutyCategories);
               await m.createTable(dutyTypes);
               for (final c in [exercises.categoryId, exercises.dutyTypeId]) {
-                if (!await _hasColumn('exercises', c.name)) await m.addColumn(exercises, c);
+                if (await _hasTable('exercises') && !await _hasColumn('exercises', c.name)) await m.addColumn(exercises, c);
               }
               await migrateLegacyCategories(this);
             }
@@ -506,6 +519,12 @@ class AppDatabase extends _$AppDatabase {
         beforeOpen: (details) async {
           if (!details.wasCreated) await repairSchema();
         },
+      );
+
+  /// Übernimmt den bisherigen Funkrufnamen in die Liste der Funkrufnamen.
+  Future<void> migrateCallSigns() => customStatement(
+        "UPDATE vehicles SET call_signs = json_array(json_object('netz', 'bos_digital', 'rufname', call_sign)) "
+        "WHERE call_sign IS NOT NULL AND call_sign <> '' AND call_signs = '[]'",
       );
 
   Future<bool> _hasTable(String name) async =>
@@ -537,6 +556,7 @@ class AppDatabase extends _$AppDatabase {
         }
       }
     }
+    if (repaired.contains('vehicles.call_signs')) await migrateCallSigns();
     if (repaired.contains(dutyCategories.actualTableName) || repaired.contains('exercises.category_id')) {
       await migrateLegacyCategories(this);
     }
