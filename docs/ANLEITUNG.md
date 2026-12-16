@@ -21,6 +21,22 @@ Die Daten liegen im Anwendungsdatenordner des Benutzers:
 
 Ein Update ersetzt nur das Programm, die Daten bleiben erhalten.
 
+### Portabler Modus (USB-Stick)
+
+Unter **Windows und Linux** kann das Programm seine Daten auch direkt neben sich speichern, z. B. auf einem
+USB-Stick. So arbeitet ihr an jedem Computer mit denselben Übungen, und auf dem Computer bleibt nichts zurück.
+
+- **Einschalten**: Neben der Programmdatei (`uebungsplaner.exe` bzw. `uebungsplaner`) einen Ordner
+  **`Uebungsplaner-Daten`** anlegen. Beim nächsten Start liegen Datenbank und Offline-Karten dort.
+- **Vorhandene Daten mitnehmen**: Programm vom Stick starten, dann **Einstellungen → Datensicherung →
+  Portabler Modus → Einrichten**. Das legt den Ordner an und kopiert alle Daten und die Offline-Karte hinein.
+  Danach das Programm neu starten. Die bisherigen Daten auf dem Computer bleiben unverändert liegen.
+- Unter **Einstellungen → Datensicherung** steht immer, wo die Daten gerade liegen.
+- **Update**: Nur die Programmdateien ersetzen, den Ordner `Uebungsplaner-Daten` behalten.
+- Den Stick erst abziehen, wenn das Programm beendet ist.
+- Ist der Ordner schreibgeschützt, speichert das Programm auf dem Computer und weist in den Einstellungen darauf hin.
+- **macOS**: geht nicht, weil die App dort in der Sandbox läuft und neben sich nichts schreiben darf.
+
 ## 2. Erster Start
 
 1. Name der Organisation eintragen und **Feuerwehr** oder **DLRG** wählen.
@@ -137,7 +153,7 @@ erzeugt die App selbst keine Offline-Karten.
 
 **Einstellungen → Datensicherung → Sichern** speichert eine komplette Kopie der Datenbank. Am besten regelmäßig sichern, z. B. auf einen USB-Stick.
 
-Zurückspielen: Programm beenden und die Sicherungsdatei als `uebungsplaner.sqlite` in den Datenordner (siehe oben) kopieren.
+Zurückspielen: Programm beenden und die Sicherungsdatei als `uebungsplaner.sqlite` in den Datenordner kopieren (siehe oben; im portablen Modus der Ordner `Uebungsplaner-Daten` neben dem Programm).
 
 ## 8. Mehrere Geräte und Tablets
 

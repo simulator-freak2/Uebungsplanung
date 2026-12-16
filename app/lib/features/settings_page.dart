@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../data/data_location.dart';
 import '../data/demo_data.dart';
 import '../data/profile.dart';
 import '../data/repositories.dart';
@@ -36,6 +37,78 @@ class _SettingsPageState extends State<SettingsPage> {
     final uri = await FilePicker.saveFile(fileName: file.uri.pathSegments.last, bytes: await file.readAsBytes());
     await file.delete();
     if (uri != null && mounted) showMessage(context, 'Datensicherung gespeichert');
+  }
+
+  /// Legt den Ordner „Uebungsplaner-Daten“ neben dem Programm an und kopiert
+  /// alle Daten hinein. Ab dem nächsten Start arbeitet die App dann dort.
+  Future<void> _setUpPortable() async {
+    final folder = DataLocation.portableDirectoryOf(DataLocation.programDirectory).path;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Daten neben dem Programm speichern?'),
+        content: Text('Alle Daten werden in diesen Ordner kopiert:\n\n$folder\n\n'
+            'Ab dem nächsten Start arbeitet das Programm nur noch mit diesem Ordner, z. B. auf dem USB-Stick. '
+            'Die bisherigen Daten auf diesem Computer bleiben unverändert liegen.\n\n'
+            'Das Programm muss danach beendet und neu gestartet werden.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Abbrechen')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Einrichten')),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    try {
+      await DataLocation.current.setUpPortable((target) => repo.db.customStatement('VACUUM INTO ?', [target]));
+    } catch (e) {
+      if (mounted) showMessage(context, 'Einrichten fehlgeschlagen: $e');
+      return;
+    }
+    if (!mounted) return;
+    final quit = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        title: const Text('Portabler Modus eingerichtet'),
+        content: const Text('Bitte das Programm jetzt beenden und neu starten. '
+            'Änderungen bis dahin landen noch auf diesem Computer, nicht im neuen Ordner.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Später')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Jetzt beenden')),
+        ],
+      ),
+    );
+    if (quit == true) {
+      await repo.db.close();
+      exit(0);
+    }
+    setState(() {});
+  }
+
+  Widget _location() {
+    final loc = DataLocation.current;
+    final theme = Theme.of(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: Icon(loc.portable ? Icons.usb : Icons.computer),
+        title: Text(loc.portable ? 'Portabler Modus: Daten liegen neben dem Programm' : 'Daten liegen auf diesem Computer'),
+        subtitle: SelectableText(loc.directory.absolute.path),
+      ),
+      if (loc.problem != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(loc.problem!, style: TextStyle(color: theme.colorScheme.error)),
+        ),
+      if (loc.canSetUpPortable)
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Portabler Modus'),
+          subtitle: const Text('Daten neben dem Programm speichern, z. B. auf einem USB-Stick, '
+              'und so an jedem Computer mit denselben Daten arbeiten.'),
+          trailing: OutlinedButton.icon(onPressed: _setUpPortable, icon: const Icon(Icons.usb), label: const Text('Einrichten')),
+        ),
+    ]);
   }
 
   @override
@@ -158,12 +231,15 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
               SectionCard(
                 title: 'Datensicherung',
-                child: ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Datenbank sichern'),
-                  subtitle: const Text('Speichert eine vollständige Kopie aller Daten als Datei.'),
-                  trailing: FilledButton.tonalIcon(onPressed: _backup, icon: const Icon(Icons.save_alt), label: const Text('Sichern')),
-                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Datenbank sichern'),
+                    subtitle: const Text('Speichert eine vollständige Kopie aller Daten als Datei.'),
+                    trailing: FilledButton.tonalIcon(onPressed: _backup, icon: const Icon(Icons.save_alt), label: const Text('Sichern')),
+                  ),
+                  if (DataLocation.isInitialized) _location(),
+                ]),
               ),
               const SizedBox(height: 16),
               const SectionCard(

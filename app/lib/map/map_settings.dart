@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:path_provider/path_provider.dart';
 
+import '../data/data_location.dart';
 import '../features/exercises/tab_map.dart' show MapKeys;
 import '../ui/widgets.dart';
 import 'sketch.dart';
@@ -28,11 +28,13 @@ class _MapSettingsCardState extends State<MapSettingsCard> {
       if (mounted) showMessage(context, 'Die Datei ist keine gültige MBTiles-Karte.');
       return;
     }
-    // In den Anwendungsordner kopieren, damit die Karte erhalten bleibt.
-    final dir = Directory('${(await getApplicationSupportDirectory()).path}${Platform.pathSeparator}karten')..createSync(recursive: true);
-    final target = '${dir.path}${Platform.pathSeparator}offline.mbtiles';
+    // In den Datenordner kopieren, damit die Karte erhalten bleibt (im
+    // portablen Modus also mit auf den USB-Stick).
+    final location = DataLocation.current;
+    final dir = location.mapsDirectory..createSync(recursive: true);
+    final target = File('${dir.path}${Platform.pathSeparator}offline.mbtiles').absolute.path;
     await File(f.path!).copy(target);
-    await repo.settings.set(MapKeys.mbtiles, target);
+    await repo.settings.set(MapKeys.mbtiles, location.toStored(target));
     if (mounted) showMessage(context, 'Offline-Karte eingerichtet');
   }
 
@@ -61,7 +63,7 @@ class _MapSettingsCardState extends State<MapSettingsCard> {
         StreamBuilder<String?>(
           stream: _file,
           builder: (context, s) {
-            final path = s.data;
+            final path = s.data == null ? null : DataLocation.resolveStored(s.data!);
             final ok = path != null && MbTilesProvider.isValid(path);
             return ListTile(
               contentPadding: EdgeInsets.zero,

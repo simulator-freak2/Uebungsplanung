@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'data/data_location.dart';
 import 'data/database.dart';
 import 'data/repositories.dart';
 import 'features/setup_page.dart';
@@ -12,7 +13,7 @@ import 'ui/widgets.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final repo = Repositories(AppDatabase.open());
+  final repo = Repositories(AppDatabase.open(await DataLocation.init()));
   final session = Session(repo);
   await session.restore();
   runApp(UebungsplanerApp(repo: repo, session: session));

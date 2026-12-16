@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/data_location.dart';
 import '../../data/exercise_repository.dart';
 import '../../data/repositories.dart';
 import '../../map/sketch.dart';
@@ -110,7 +111,8 @@ class _MapTabState extends State<MapTab> {
 
   Future<void> _loadTiles() async {
     final mode = await repo.settings.get(MapKeys.mode) ?? 'beides';
-    final path = await repo.settings.get(MapKeys.mbtiles);
+    final stored = await repo.settings.get(MapKeys.mbtiles);
+    final path = stored == null ? null : DataLocation.resolveStored(stored);
     final online = NetworkTileProvider();
     TileProvider provider = online;
     var info = 'OpenStreetMap (online)';

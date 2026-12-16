@@ -1,8 +1,9 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
-import 'package:path_provider/path_provider.dart';
+
 import 'package:uuid/uuid.dart';
 
+import 'data_location.dart';
 import 'duty_catalog.dart';
 import 'lead_functions.dart';
 
@@ -421,12 +422,13 @@ class Lessons extends Table with SyncColumns {
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
-  /// Öffnet die Datenbankdatei im Anwendungsdatenordner des Benutzers
-  /// (Windows: %APPDATA%, macOS: ~/Library/Application Support,
-  /// Linux: ~/.local/share).
-  factory AppDatabase.open() => AppDatabase(driftDatabase(
-        name: 'uebungsplaner',
-        native: const DriftNativeOptions(databaseDirectory: getApplicationSupportDirectory),
+  /// Öffnet die Datenbankdatei am Speicherort aus [DataLocation]: im
+  /// Anwendungsdatenordner des Benutzers (Windows: %APPDATA%, macOS:
+  /// ~/Library/Application Support, Linux: ~/.local/share) oder im portablen
+  /// Modus im Ordner neben dem Programm.
+  factory AppDatabase.open(DataLocation location) => AppDatabase(driftDatabase(
+        name: DataLocation.databaseName,
+        native: DriftNativeOptions(databaseDirectory: () async => location.directory),
       ));
 
   @override
