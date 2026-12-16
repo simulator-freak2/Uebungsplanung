@@ -1,0 +1,220 @@
+{
+  "id": "wasserwacht",
+  "name": "Wasserwacht",
+  "qualifikationen": [
+    "Rettungsschwimmer Bronze",
+    "Rettungsschwimmer Silber",
+    "Rettungsschwimmer Gold",
+    "Wasserretter",
+    "Bootsführer",
+    "Strömungsretter",
+    "Einsatztaucher",
+    "Sanitäter",
+    "Sprechfunker",
+    "Gruppenführer Wasserrettung",
+    "Zugführer Wasserrettung",
+    "Jugendrotkreuz"
+  ],
+  "fuehrungsfunktionen": [
+    [
+      "Einsatzleiter",
+      "Zugführer Wasserrettung"
+    ],
+    [
+      "Abschnittsleiter Wasser",
+      "Gruppenführer Wasserrettung"
+    ],
+    [
+      "Uferposten",
+      null
+    ],
+    [
+      "Übungsleitung",
+      null
+    ],
+    [
+      "Sicherheitsbeauftragter",
+      "Wasserretter"
+    ],
+    [
+      "Übungsbeobachter",
+      null
+    ],
+    [
+      "Mimenbetreuung",
+      "Sanitäter"
+    ]
+  ],
+  "fahrzeugvorlagen": [
+    {
+      "typ": "Motorrettungsboot (MRB)",
+      "art": "boot",
+      "funktionen": [
+        [
+          "Bootsführer",
+          "Bootsführer"
+        ],
+        [
+          "Bootsgast",
+          null
+        ],
+        [
+          "Wasserretter",
+          "Wasserretter"
+        ],
+        [
+          "Strömungsretter",
+          "Strömungsretter"
+        ]
+      ],
+      "besetzungsmuster": {
+        "Bootsbesatzung (1/2)": [
+          "Bootsführer",
+          "Bootsgast",
+          "Wasserretter"
+        ],
+        "Strömungseinsatz (1/3)": [
+          "Bootsführer",
+          "Bootsgast",
+          "Wasserretter",
+          "Strömungsretter"
+        ]
+      }
+    },
+    {
+      "typ": "GW-Wasserrettung",
+      "art": "fahrzeug",
+      "funktionen": [
+        [
+          "Gruppenführer",
+          "Gruppenführer Wasserrettung"
+        ],
+        [
+          "Fahrer",
+          null
+        ],
+        [
+          "Sanitäter",
+          "Sanitäter"
+        ],
+        [
+          "Einsatztaucher 1",
+          "Einsatztaucher"
+        ],
+        [
+          "Einsatztaucher 2",
+          "Einsatztaucher"
+        ],
+        [
+          "Signalmann",
+          "Wasserretter"
+        ]
+      ],
+      "besetzungsmuster": {
+        "Tauchgruppe (1/5)": [
+          "Gruppenführer",
+          "Fahrer",
+          "Sanitäter",
+          "Einsatztaucher 1",
+          "Einsatztaucher 2",
+          "Signalmann"
+        ],
+        "Wasserrettungstrupp (1/2)": [
+          "Gruppenführer",
+          "Fahrer",
+          "Sanitäter"
+        ]
+      }
+    }
+  ],
+  "sicherheitscheck": [
+    "Gefährdungsbeurteilung erstellt und mit allen Beteiligten besprochen",
+    "Sicherheitsbeauftragter benannt und eingewiesen",
+    "Alle am und im Wasser mit Rettungsweste bzw. Kälteschutz",
+    "Sicherungsposten am Ufer mit Wurfsack besetzt",
+    "Wassertemperatur, Strömung und Wetter geprüft",
+    "Erste-Hilfe-Ausstattung und Notrufmöglichkeit vor Ort",
+    "Abbruchsignal festgelegt und bekannt gegeben",
+    "Echte Einsätze: Einsatzbereitschaft während der Übung geklärt"
+  ],
+  "dienstkategorien": [
+    {
+      "id": "uebungsdienst",
+      "name": "Übungsdienst",
+      "farbe": "#C8102E",
+      "dienstarten": [
+        {
+          "id": "praxis",
+          "name": "Praxis",
+          "kuerzel": "P"
+        },
+        {
+          "id": "theorie",
+          "name": "Theorie",
+          "kuerzel": "T"
+        },
+        {
+          "id": "sonderdienst",
+          "name": "Sonderdienst / Gemeinsame Übung",
+          "kuerzel": "S"
+        }
+      ]
+    },
+    {
+      "id": "wachdienst",
+      "name": "Wachdienst",
+      "farbe": "#E0A800",
+      "dienstarten": [
+        {
+          "id": "wachdienst",
+          "name": "Wachdienst",
+          "kuerzel": "W"
+        },
+        {
+          "id": "einweisung",
+          "name": "Einweisung",
+          "kuerzel": "E"
+        }
+      ]
+    },
+    {
+      "id": "schwimmtraining",
+      "name": "Schwimmtraining",
+      "farbe": "#2E9E8F",
+      "dienstarten": [
+        {
+          "id": "training",
+          "name": "Training",
+          "kuerzel": "T"
+        },
+        {
+          "id": "pruefung",
+          "name": "Prüfung",
+          "kuerzel": "P"
+        }
+      ]
+    },
+    {
+      "id": "jugend",
+      "name": "Wasserwacht-Jugend",
+      "farbe": "#2E7DB5",
+      "dienstarten": [
+        {
+          "id": "praxis",
+          "name": "Praxis",
+          "kuerzel": "P"
+        },
+        {
+          "id": "theorie",
+          "name": "Theorie",
+          "kuerzel": "T"
+        },
+        {
+          "id": "sonderdienst",
+          "name": "Freizeit",
+          "kuerzel": "F"
+        }
+      ]
+    }
+  ]
+}
